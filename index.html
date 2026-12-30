@@ -208,7 +208,7 @@
       const replayBtn = document.getElementById('replay-btn');
       const labelsBtn = document.getElementById('labels-btn');
 
-      // Transparent luminous ASCII flower layer + soft bloom haze + crisp right-side 3-sentence text + flip buffer
+      // Transparent luminous ASCII flower layer + soft bloom haze + cached sky/twinkle + pre-baked ASCII text & reflection buffers
       const flowerCanvas = document.createElement('canvas');
       const flowerCtx = flowerCanvas.getContext('2d');
 
@@ -218,11 +218,26 @@
       const blurCanvas = document.createElement('canvas');
       const blurCtx = blurCanvas.getContext('2d');
 
-      const textCanvas = document.createElement('canvas');
-      const textCtx = textCanvas.getContext('2d');
+      const bgCacheCanvas = document.createElement('canvas');
+      const bgCacheCtx = bgCacheCanvas.getContext('2d');
 
-      const flipCanvas = document.createElement('canvas');
-      const flipCtx = flipCanvas.getContext('2d');
+      const twinkleCanvasA = document.createElement('canvas');
+      const twinkleCtxA = twinkleCanvasA.getContext('2d');
+
+      const twinkleCanvasB = document.createElement('canvas');
+      const twinkleCtxB = twinkleCanvasB.getContext('2d');
+
+      const flowerFlipCanvas = document.createElement('canvas');
+      const flowerFlipCtx = flowerFlipCanvas.getContext('2d');
+
+      // 3 pre-baked bold glowing ASCII-textured sentences + their pre-flipped ocean reflections!
+      const sentCanvases = [0, 1, 2].map(() => document.createElement('canvas'));
+      const sentFlipCanvases = [0, 1, 2].map(() => document.createElement('canvas'));
+      const sentMeta = [
+        { x: 0, y: 0, w: 0, h: 0, reflY: 0, reflH: 0 },
+        { x: 0, y: 0, w: 0, h: 0, reflY: 0, reflH: 0 },
+        { x: 0, y: 0, w: 0, h: 0, reflY: 0, reflH: 0 }
+      ];
 
       const RAMP = " .':+=xo*0O#%@";
       const GLYPH_CHARS = RAMP + "|-_/\\✦°~";
@@ -243,13 +258,13 @@
       let aspect = 16 / 9;
       let isPortrait = false;
 
-      let waterlineFrac = 0.63;
-      let waterlinePx = 454;
-      let bouquetCenterXFrac = 0.28;
-      let bouquetBaseYFrac = 0.63;
-      let sceneScale = 0.56;
+      let waterlineFrac = 0.70;
+      let waterlinePx = 504;
+      let bouquetCenterXFrac = 0.50;
+      let bouquetBaseYFrac = 0.70;
+      let sceneScale = 0.40;
 
-      let cols = 188, rows = 104;
+      let cols = 188, rows = 104, wlRow = 74;
       let bufW = cols * CELL_W, bufH = rows * CELL_H;
 
       const glyphMasks = new Uint8Array(GLYPH_CHARS.length * CELL_W * CELL_H);
@@ -259,6 +274,17 @@
       let flowerImgData, flowerPixels32;
       let hazeImgData, hazePixels32;
 
+      // Dirty bounding box for flower ASCII grid (skips empty sky & side margins!)
+      let dMinC = 0, dMaxC = 0, dMinR = 0, dMaxR = 0;
+      let prevMinC = 0, prevMaxC = 0, prevMinR = 0, prevMaxR = 0;
+      let flowerFlipX = 0, flowerFlipW = 0, flowerFlipH = 0;
+      let flowerAccum = 1.0;
+      let forceFlowerUpdate = true;
+
+      // Zero-allocation scratch RGB scalars for inner 3D petal/stem/leaf loops
+      let _fgR = 0, _fgG = 0, _fgB = 0, _bgR = 0, _bgG = 0, _bgB = 0;
+      let _cR = 0, _cG = 0, _cB = 0;
+
       const MAX_NU = 40;
       const spineR = new Float32Array(MAX_NU);
       const spineY = new Float32Array(MAX_NU);
@@ -266,6 +292,7 @@
 
       // Abundant starry night sky + shooting stars + dark sea ripples & water droplets!
       const stars = [];
+      const oceanStars = [];
       const shootingStars = [];
       const droplets = [];
       const ripples = [];
@@ -396,9 +423,9 @@
       // ============================================================
       function seedStarfield() {
         stars.length = 0;
-        const count = isPortrait ? 540 : 820;
+        oceanStars.length = 0;
+        const count = isPortrait ? 520 : 780;
         for (let i = 0; i < count; i++) {
-          // Subtle diagonal Milky Way cluster band (like the reference photo!) + rich cosmic scatter
           let x = Math.random();
           let y = Math.random() * waterlineFrac;
           if (i < count * 0.38) {
@@ -410,26 +437,365 @@
           const tierRoll = Math.random();
           let r, baseA, flare = false;
           if (tierRoll > 0.984) {
-            r = 1.45 + Math.random() * 0.7;
-            baseA = 0.84 + Math.random() * 0.16;
+            r = 1.45 + Math.random() * 0.65;
+            baseA = 0.86 + Math.random() * 0.14;
             flare = true;
           } else if (tierRoll > 0.76) {
-            r = 0.85 + Math.random() * 0.55;
+            r = 0.85 + Math.random() * 0.52;
             baseA = 0.50 + Math.random() * 0.38;
           } else {
-            r = 0.38 + Math.random() * 0.50;
+            r = 0.38 + Math.random() * 0.48;
             baseA = 0.20 + Math.random() * 0.44;
           }
 
-          // Natural star temperatures: crisp white, pale ice-blue, warm ivory-gold
           const tintRoll = Math.random();
           const rgb = tintRoll < 0.54 ? [242, 248, 255] : (tintRoll < 0.84 ? [194, 224, 255] : [255, 236, 198]);
 
-          stars.push({
+          const st = {
             x, y, r, baseA, flare, rgb,
             phase: Math.random() * Math.PI * 2,
-            speed: 0.7 + Math.random() * 2.4
-          });
+            speed: 0.7 + Math.random() * 2.2,
+            layer: (i % 5 === 0) ? 1 : ((i % 5 === 1) ? 2 : 0)
+          };
+          stars.push(st);
+          if (st.baseA > 0.56 && oceanStars.length < 80) {
+            const distAbove = waterlineFrac - st.y;
+            const ry = waterlineFrac + distAbove * 0.62;
+            if (ry < 0.99) {
+              oceanStars.push({
+                x: st.x, ry, r: st.r, baseA: st.baseA,
+                phase: st.phase, speed: st.speed,
+                depthN: (ry - waterlineFrac) / (1 - waterlineFrac),
+                color: `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`
+              });
+            }
+          }
+        }
+      }
+
+      // Pre-render static starry night sky + dark ocean base + 2 twinkle star layers (0.3ms per frame!)
+      function bakeSkyAndSeaCache() {
+        const W = mainCanvas.width, H = mainCanvas.height;
+        const wlY = Math.round(H * waterlineFrac);
+
+        bgCacheCanvas.width = W; bgCacheCanvas.height = H;
+        twinkleCanvasA.width = W; twinkleCanvasA.height = wlY;
+        twinkleCanvasB.width = W; twinkleCanvasB.height = wlY;
+        twinkleCtxA.clearRect(0, 0, W, wlY);
+        twinkleCtxB.clearRect(0, 0, W, wlY);
+
+        // 1. Photo-matched obsidian-indigo -> twilight-teal night sky gradient
+        const skyGrad = bgCacheCtx.createLinearGradient(0, 0, 0, wlY);
+        skyGrad.addColorStop(0.00, '#010308');
+        skyGrad.addColorStop(0.32, '#030916');
+        skyGrad.addColorStop(0.66, '#06162d');
+        skyGrad.addColorStop(0.88, '#0b2a4d');
+        skyGrad.addColorStop(1.00, '#13466f');
+        bgCacheCtx.fillStyle = skyGrad;
+        bgCacheCtx.fillRect(0, 0, W, wlY + 2);
+
+        const horGlow = bgCacheCtx.createRadialGradient(W * 0.52, wlY, 10, W * 0.52, wlY, W * 0.65);
+        horGlow.addColorStop(0.0, 'rgba(30, 102, 152, 0.34)');
+        horGlow.addColorStop(0.5, 'rgba(14, 56, 98, 0.14)');
+        horGlow.addColorStop(1.0, 'rgba(4, 16, 36, 0)');
+        bgCacheCtx.fillStyle = horGlow;
+        bgCacheCtx.fillRect(0, 0, W, wlY);
+
+        // 2. Dark aesthetic night ocean base below waterline
+        const seaGrad = bgCacheCtx.createLinearGradient(0, wlY, 0, H);
+        seaGrad.addColorStop(0.00, '#103c62');
+        seaGrad.addColorStop(0.14, '#092442');
+        seaGrad.addColorStop(0.48, '#041226');
+        seaGrad.addColorStop(1.00, '#010610');
+        bgCacheCtx.fillStyle = seaGrad;
+        bgCacheCtx.fillRect(0, wlY, W, H - wlY);
+
+        // Subtle luminous horizon seam baked into cache
+        const seam = bgCacheCtx.createLinearGradient(0, wlY - 6 * dpr, 0, wlY + 8 * dpr);
+        seam.addColorStop(0.0, 'rgba(130, 206, 255, 0)');
+        seam.addColorStop(0.5, 'rgba(150, 216, 255, 0.24)');
+        seam.addColorStop(1.0, 'rgba(80, 160, 224, 0)');
+        bgCacheCtx.fillStyle = seam;
+        bgCacheCtx.fillRect(0, wlY - 6 * dpr, W, 14 * dpr);
+
+        // 3. Paint all stars once onto static cache + 2 complementary twinkle layers!
+        function drawStarTo(ctx, st) {
+          const sx = st.x * W, sy = st.y * H, sr = st.r * dpr;
+          ctx.fillStyle = `rgba(${st.rgb[0]}, ${st.rgb[1]}, ${st.rgb[2]}, ${st.baseA.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+          if (st.flare) {
+            const fl = sr * 3.5;
+            const gf = ctx.createRadialGradient(sx, sy, 0, sx, sy, fl);
+            gf.addColorStop(0, `rgba(${st.rgb[0]}, ${st.rgb[1]}, ${st.rgb[2]}, ${(st.baseA * 0.42).toFixed(3)})`);
+            gf.addColorStop(1, `rgba(${st.rgb[0]}, ${st.rgb[1]}, ${st.rgb[2]}, 0)`);
+            ctx.fillStyle = gf;
+            ctx.beginPath();
+            ctx.arc(sx, sy, fl, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = `rgba(${st.rgb[0]}, ${st.rgb[1]}, ${st.rgb[2]}, ${(st.baseA * 0.36).toFixed(3)})`;
+            ctx.lineWidth = 0.6 * dpr;
+            ctx.beginPath();
+            ctx.moveTo(sx - fl, sy); ctx.lineTo(sx + fl, sy);
+            ctx.moveTo(sx, sy - fl); ctx.lineTo(sx, sy + fl);
+            ctx.stroke();
+          }
+        }
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          if (st.layer === 0) drawStarTo(bgCacheCtx, st);
+          else if (st.layer === 1) drawStarTo(twinkleCtxA, st);
+          else drawStarTo(twinkleCtxB, st);
+        }
+      }
+
+      // ============================================================
+      // PRE-BAKED BIG BOLD GLOWING ASCII-TEXTURED 3 SENTENCES ABOVE FLOWERS!
+      // Crisp bold letterforms filled with genuine glowing ASCII flower texture + soft rim glow!
+      // Baked ONCE on resize -> 0.1ms per frame!
+      // ============================================================
+      function bakeAsciiPoemCache() {
+        const W = mainCanvas.width, H = mainCanvas.height;
+        const wlY = Math.round(H * waterlineFrac);
+
+        const specs = isPortrait
+          ? [
+              { lines: ['A flower blooms upon', 'hearing your voice.'],
+                pal: { d: [98, 162, 232], m: [192, 230, 255], b: [242, 250, 255], h: [255, 255, 255], bg: [26, 62, 118], rim: 'rgba(218, 240, 255, 0.72)', glow: 'rgba(130, 200, 255, 0.62)' } },
+              { lines: ['A flower blooms upon', 'seeing your smile.'],
+                pal: { d: [186, 52, 136], m: [255, 128, 204], b: [255, 214, 240], h: [255, 252, 255], bg: [86, 20, 70], rim: 'rgba(255, 198, 232, 0.72)', glow: 'rgba(255, 128, 206, 0.60)' } },
+              { lines: ['I love you so much, Ayu,', 'and always have been.'],
+                pal: { d: [196, 116, 14], m: [255, 202, 54], b: [255, 240, 148], h: [255, 254, 228], bg: [94, 54, 12], rim: 'rgba(255, 236, 162, 0.78)', glow: 'rgba(255, 212, 92, 0.68)' } }
+            ]
+          : [
+              { lines: ['A flower blooms upon hearing your voice.'],
+                pal: { d: [98, 162, 232], m: [192, 230, 255], b: [242, 250, 255], h: [255, 255, 255], bg: [26, 62, 118], rim: 'rgba(218, 240, 255, 0.72)', glow: 'rgba(130, 200, 255, 0.62)' } },
+              { lines: ['A flower blooms upon seeing your smile.'],
+                pal: { d: [186, 52, 136], m: [255, 128, 204], b: [255, 214, 240], h: [255, 252, 255], bg: [86, 20, 70], rim: 'rgba(255, 198, 232, 0.72)', glow: 'rgba(255, 128, 206, 0.60)' } },
+              { lines: ['I love you so much, Ayu, and always have been.'],
+                pal: { d: [196, 116, 14], m: [255, 202, 54], b: [255, 240, 148], h: [255, 254, 228], bg: [94, 54, 12], rim: 'rgba(255, 236, 162, 0.78)', glow: 'rgba(255, 212, 92, 0.68)' } }
+            ];
+
+        // Generous proportional sizing (no tiny 26px cap — identical grand look on phone, Android desktop mode, and laptop!)
+        const topSafe = Math.max(54 * dpr, H * (isPortrait ? 0.066 : 0.078));
+        const bottomLimit = H * (isPortrait ? 0.365 : 0.310);
+        const availH = Math.max(80 * dpr, bottomLimit - topSafe);
+        const maxW = W * 0.92;
+
+        const mCan = document.createElement('canvas');
+        const mCtx = mCan.getContext('2d');
+
+        // Heavy bold display sans/serif stack with thick open strokes so ASCII texture shines vividly inside each letter!
+        const FONT_FAM = '"Arial Black", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
+
+        let fontPx = isPortrait ? (W * 0.076) : (W * 0.036);
+        const lineFactor = 1.16;
+        const gapFactor = isPortrait ? 0.34 : 0.30;
+        const totalLines = specs.reduce((a, sp) => a + sp.lines.length, 0);
+
+        for (let iter = 0; iter < 14; iter++) {
+          mCtx.font = `900 ${fontPx.toFixed(1)}px ${FONT_FAM}`;
+          let widest = 0;
+          for (const sp of specs) {
+            for (const ln of sp.lines) {
+              const mw = mCtx.measureText(ln).width;
+              if (mw > widest) widest = mw;
+            }
+          }
+          const estH = totalLines * fontPx * lineFactor + 2 * fontPx * gapFactor + fontPx * 0.35;
+          const sW = widest > maxW ? (maxW / widest) : 1;
+          const sH = estH > availH ? (availH / estH) : 1;
+          const scale = Math.min(sW, sH);
+          if (scale >= 0.985) break;
+          fontPx *= scale * 0.98;
+        }
+
+        // Build ultra-crisp micro-ASCII glyph atlas matching the flowers' exact character ramp!
+        const tCellW = clamp(Math.round(fontPx * 0.115), 4, 8);
+        const tCellH = Math.max(6, Math.round(tCellW * 1.45));
+        const tChars = ".:+=xo*0O#%@";
+        const tAtlas = new Uint8Array(tChars.length * tCellW * tCellH);
+        {
+          const aCan = document.createElement('canvas');
+          aCan.width = tCellW * tChars.length;
+          aCan.height = tCellH;
+          const aCtx = aCan.getContext('2d');
+          aCtx.fillStyle = '#000';
+          aCtx.fillRect(0, 0, aCan.width, aCan.height);
+          aCtx.fillStyle = '#fff';
+          aCtx.font = `900 ${(tCellH * 0.96).toFixed(1)}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+          aCtx.textBaseline = 'middle';
+          aCtx.textAlign = 'center';
+          for (let i = 0; i < tChars.length; i++) {
+            aCtx.fillText(tChars[i], i * tCellW + tCellW * 0.5, tCellH * 0.52);
+          }
+          const ad = aCtx.getImageData(0, 0, aCan.width, aCan.height).data;
+          for (let i = 0; i < tChars.length; i++) {
+            const base = i * tCellW * tCellH;
+            for (let y = 0; y < tCellH; y++) {
+              for (let x = 0; x < tCellW; x++) {
+                tAtlas[base + y * tCellW + x] = ad[(y * aCan.width + (i * tCellW + x)) * 4];
+              }
+            }
+          }
+        }
+
+        const stepH = fontPx * lineFactor;
+        const gapH = fontPx * gapFactor;
+        const totalBlockH = totalLines * stepH + 2 * gapH;
+        let curTop = topSafe + Math.max(0, (availH - totalBlockH) * 0.45);
+
+        for (let sIdx = 0; sIdx < 3; sIdx++) {
+          const sp = specs[sIdx];
+          const isThird = sIdx === 2;
+          const fPx = isThird ? fontPx * 1.03 : fontPx;
+          const padX = Math.round(fPx * 0.50);
+          const padY = Math.round(fPx * 0.36);
+
+          const fontStr = `900 ${fPx.toFixed(1)}px ${FONT_FAM}`;
+          mCtx.font = fontStr;
+          let maxLineW = 0;
+          for (const ln of sp.lines) {
+            const w = mCtx.measureText(ln).width;
+            if (w > maxLineW) maxLineW = w;
+          }
+
+          const rawW = Math.ceil(maxLineW + padX * 2);
+          const rawH = Math.ceil(sp.lines.length * stepH + padY * 2);
+          const gCols = Math.max(8, Math.ceil(rawW / tCellW));
+          const gRows = Math.max(4, Math.ceil(rawH / tCellH));
+          const boxW = gCols * tCellW;
+          const boxH = gRows * tCellH;
+
+          // 1. Crisp bold letter silhouette mask (clean open counters, zero letter blobbing!)
+          mCan.width = boxW;
+          mCan.height = boxH;
+          mCtx.clearRect(0, 0, boxW, boxH);
+          mCtx.font = fontStr;
+          mCtx.textAlign = 'center';
+          mCtx.textBaseline = 'alphabetic';
+          mCtx.fillStyle = '#fff';
+
+          for (let li = 0; li < sp.lines.length; li++) {
+            const ly = padY + fPx * 0.88 + li * stepH;
+            mCtx.fillText(sp.lines[li], boxW * 0.5, ly);
+          }
+
+          // 2. Generate seamless glowing floral ASCII texture tile across the sentence box!
+          const texCan = document.createElement('canvas');
+          texCan.width = boxW;
+          texCan.height = boxH;
+          const texCtx = texCan.getContext('2d');
+          const texImg = texCtx.createImageData(boxW, boxH);
+          const tex32 = new Uint32Array(texImg.data.buffer);
+          const pal = sp.pal;
+          const rampMax = tChars.length - 1;
+
+          for (let gr = 0; gr < gRows; gr++) {
+            const py0 = gr * tCellH;
+            const vN = (gr % Math.max(3, Math.round(stepH / tCellH))) / Math.max(2, Math.round(stepH / tCellH));
+            for (let gc = 0; gc < gCols; gc++) {
+              // Organic shimmering luminance pattern identical to the ASCII flower petals!
+              const wave = 0.50 + 0.50 * Math.sin(gc * 0.48 + gr * 0.72 + sIdx * 2.1) * Math.cos(gc * 0.23 - gr * 0.41);
+              const L = clamp(0.42 + 0.42 * wave + (1 - vN) * 0.22, 0.30, 1.0);
+              const gIdx = Math.min(rampMax, Math.max(2, Math.floor(L * tChars.length)));
+
+              const col = ramp4(pal.d, pal.m, pal.b, pal.h, L);
+              const fgR = col[0] | 0, fgG = col[1] | 0, fgB = col[2] | 0;
+              // Rich glowing dark-tinted backing inside the bold letter strokes so the ASCII characters pop crisply!
+              const bgR = pal.bg[0], bgG = pal.bg[1], bgB = pal.bg[2];
+              const bgPacked = (218 << 24) | (bgB << 16) | (bgG << 8) | bgR;
+
+              const mBase = gIdx * tCellW * tCellH;
+              const px0 = gc * tCellW;
+              for (let gy = 0; gy < tCellH; gy++) {
+                let dIdx = (py0 + gy) * boxW + px0;
+                let mIdx = mBase + gy * tCellW;
+                for (let gx = 0; gx < tCellW; gx++, dIdx++, mIdx++) {
+                  const a = tAtlas[mIdx];
+                  if (a === 0) {
+                    tex32[dIdx] = bgPacked;
+                  } else if (a >= 235) {
+                    tex32[dIdx] = 0xff000000 | (fgB << 16) | (fgG << 8) | fgR;
+                  } else {
+                    const inv = 255 - a;
+                    const outA = Math.min(255, a + ((218 * inv) >> 8));
+                    const rOut = (fgR * a + bgR * inv) >> 8;
+                    const gOut = (fgG * a + bgG * inv) >> 8;
+                    const bOut = (fgB * a + bgB * inv) >> 8;
+                    tex32[dIdx] = (outA << 24) | (bOut << 16) | (gOut << 8) | rOut;
+                  }
+                }
+              }
+            }
+          }
+          texCtx.putImageData(texImg, 0, 0);
+
+          // 3. Clip the glowing ASCII texture cleanly INSIDE the crisp bold letterforms (source-in)!
+          const filledCan = document.createElement('canvas');
+          filledCan.width = boxW;
+          filledCan.height = boxH;
+          const filledCtx = filledCan.getContext('2d');
+          filledCtx.drawImage(mCan, 0, 0);
+          filledCtx.globalCompositeOperation = 'source-in';
+          filledCtx.drawImage(texCan, 0, 0);
+          filledCtx.globalCompositeOperation = 'source-over';
+
+          // 4. Composite soft floral bloom aura + crisp ASCII-textured bold letters + delicate luminous rim!
+          const sCan = sentCanvases[sIdx];
+          sCan.width = boxW;
+          sCan.height = boxH;
+          const sCtx = sCan.getContext('2d');
+          sCtx.clearRect(0, 0, boxW, boxH);
+
+          // Soft neon floral glow aura behind the bold ASCII letters
+          sCtx.save();
+          sCtx.shadowColor = pal.glow;
+          sCtx.shadowBlur = Math.max(9, fPx * 0.36);
+          sCtx.globalAlpha = 0.72;
+          sCtx.drawImage(filledCan, 0, 0);
+          sCtx.restore();
+
+          // Crisp bold ASCII-textured foreground letters
+          sCtx.drawImage(filledCan, 0, 0);
+
+          // Ultra-thin luminous edge rim so every letter contour stays 100% razor-sharp!
+          sCtx.save();
+          sCtx.font = fontStr;
+          sCtx.textAlign = 'center';
+          sCtx.textBaseline = 'alphabetic';
+          sCtx.strokeStyle = pal.rim;
+          sCtx.lineWidth = Math.max(0.8, fPx * 0.018);
+          sCtx.lineJoin = 'round';
+          for (let li = 0; li < sp.lines.length; li++) {
+            const ly = padY + fPx * 0.88 + li * stepH;
+            sCtx.strokeText(sp.lines[li], boxW * 0.5, ly);
+          }
+          sCtx.restore();
+
+          const dstX = Math.round((W - boxW) * 0.5);
+          const dstY = Math.round(curTop - padY);
+
+          // 5. Pre-bake vertically flipped reflection for zero-cost ocean mirror reflection!
+          const reflScaleY = isPortrait ? 0.42 : 0.40;
+          const reflH = Math.max(2, Math.round(boxH * reflScaleY));
+          const distAbove = wlY - (dstY + boxH);
+          const reflY = Math.round(wlY + distAbove * reflScaleY);
+
+          const fCan = sentFlipCanvases[sIdx];
+          fCan.width = boxW;
+          fCan.height = reflH;
+          const fCtx = fCan.getContext('2d');
+          fCtx.clearRect(0, 0, boxW, reflH);
+          fCtx.save();
+          fCtx.translate(0, reflH);
+          fCtx.scale(1, -1);
+          fCtx.drawImage(sCan, 0, 0, boxW, boxH, 0, 0, boxW, reflH);
+          fCtx.restore();
+
+          sentMeta[sIdx] = { x: dstX, y: dstY, w: boxW, h: boxH, reflY, reflH };
+          curTop += sp.lines.length * stepH + gapH;
         }
       }
 
@@ -438,8 +804,8 @@
         const sx = startX !== undefined ? startX : (fromRight ? (0.35 + Math.random() * 0.62) : (0.04 + Math.random() * 0.55));
         const sy = startY !== undefined ? startY : (0.03 + Math.random() * (waterlineFrac * 0.44));
         const angle = fromRight
-          ? (Math.PI * (0.72 + Math.random() * 0.14)) // streaking diagonally down-left
-          : (Math.PI * (0.14 + Math.random() * 0.14)); // streaking diagonally down-right
+          ? (Math.PI * (0.72 + Math.random() * 0.14))
+          : (Math.PI * (0.14 + Math.random() * 0.14));
         const speed = 0.48 + Math.random() * 0.34;
         shootingStars.push({
           x: sx, y: sy,
@@ -463,7 +829,7 @@
       }
 
       function spawnRipple(xNorm, yNorm, strength = 1.0) {
-        if (ripples.length > 20) ripples.shift();
+        if (ripples.length > 16) ripples.shift();
         ripples.push({
           x: xNorm, y: yNorm, age: 0,
           maxAge: 3.0 + Math.random() * 1.1,
@@ -473,37 +839,36 @@
       }
 
       // ============================================================
-      // RESPONSIVE HIGH-RES SETUP (IDENTICAL FINE ASCII ON PHONE & LAPTOP!)
+      // RESPONSIVE HIGH-RES SETUP (CONSISTENT & FAST ON PHONE + LAPTOP!)
       // ============================================================
       function setupDimensions() {
         const rect = stage.getBoundingClientRect();
         cssW = Math.max(300, rect.width || window.innerWidth);
         cssH = Math.max(400, rect.height || window.innerHeight);
-        dpr = Math.min(2, window.devicePixelRatio || 1);
         aspect = cssW / cssH;
         isPortrait = aspect < 0.92;
+        dpr = Math.min(isPortrait ? 1.5 : 1.75, window.devicePixelRatio || 1);
 
         mainCanvas.width = Math.round(cssW * dpr);
         mainCanvas.height = Math.round(cssH * dpr);
-        textCanvas.width = mainCanvas.width;
-        textCanvas.height = mainCanvas.height;
 
-        waterlineFrac = isPortrait ? 0.67 : 0.63;
+        waterlineFrac = isPortrait ? 0.72 : 0.70;
         waterlinePx = cssH * waterlineFrac;
-        bouquetCenterXFrac = isPortrait ? 0.47 : 0.28;
+        bouquetCenterXFrac = isPortrait ? 0.49 : 0.50;
         bouquetBaseYFrac = waterlineFrac;
 
         sceneScale = isPortrait
-          ? Math.min(0.36, (aspect * 0.68) / 0.96)
-          : Math.min(0.56, (aspect * 0.50) / 1.08);
+          ? Math.min(0.35, (aspect * 0.72) / 0.96)
+          : Math.min(0.41, (aspect * 0.48) / 1.08);
 
         if (isPortrait) {
-          cols = 148;
-          rows = Math.max(135, Math.round((cols * CELL_W) / (aspect * CELL_H)));
+          cols = 144;
+          rows = Math.max(132, Math.round((cols * CELL_W) / (aspect * CELL_H)));
         } else {
-          rows = 104;
-          cols = Math.max(168, Math.min(248, Math.round((rows * CELL_H * aspect) / CELL_W)));
+          rows = 102;
+          cols = Math.max(164, Math.min(236, Math.round((rows * CELL_H * aspect) / CELL_W)));
         }
+        wlRow = Math.min(rows - 2, Math.ceil(waterlineFrac * rows) + 2);
         bufW = cols * CELL_W;
         bufH = rows * CELL_H;
 
@@ -526,18 +891,23 @@
         hazeImgData = hazeCtx.createImageData(cols, rows);
         hazePixels32 = new Uint32Array(hazeImgData.data.buffer);
 
-        blurCanvas.width = Math.max(24, Math.round(cols * 0.36));
-        blurCanvas.height = Math.max(16, Math.round(rows * 0.36));
+        blurCanvas.width = Math.max(24, Math.round(cols * 0.34));
+        blurCanvas.height = Math.max(16, Math.round(rows * 0.34));
+
+        prevMinC = 1; prevMaxC = cols - 2; prevMinR = 1; prevMaxR = wlRow;
+        forceFlowerUpdate = true;
 
         seedStarfield();
+        bakeSkyAndSeaCache();
+        bakeAsciiPoemCache();
 
         sakuraPetals.length = 0;
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < 10; i++) {
           sakuraPetals.push({
-            x: bouquetCenterXFrac + 0.06 + Math.random() * 0.18,
-            y: waterlineFrac - 0.16 - Math.random() * 0.22,
-            vx: -(0.011 + Math.random() * 0.015),
-            vy: 0.013 + Math.random() * 0.016,
+            x: bouquetCenterXFrac + 0.04 + Math.random() * 0.16,
+            y: waterlineFrac - 0.14 - Math.random() * 0.18,
+            vx: -(0.011 + Math.random() * 0.014),
+            vy: 0.013 + Math.random() * 0.015,
             phase: Math.random() * Math.PI * 2
           });
         }
@@ -568,9 +938,9 @@
 
         if (vScreen > waterlineFrac + 0.012) return;
 
-        const c = Math.round(uScreen * cols);
-        const r = Math.round(vScreen * rows);
-        if (c < 1 || c >= cols - 1 || r < 1 || r >= rows - 1) return;
+        const c = (uScreen * cols + 0.5) | 0;
+        const r = (vScreen * rows + 0.5) | 0;
+        if (c < 1 || c >= cols - 1 || r < 1 || r >= wlRow) return;
         const gi = r * cols + c;
         if (cz > zBuf[gi]) {
           zBuf[gi] = cz;
@@ -579,13 +949,17 @@
           layerGrid[gi] = lay;
           fgRGrid[gi] = fgR; fgGGrid[gi] = fgG; fgBGrid[gi] = fgB;
           bgRGrid[gi] = bgR; bgGGrid[gi] = bgG; bgBGrid[gi] = bgB;
+          if (c < dMinC) dMinC = c;
+          if (c > dMaxC) dMaxC = c;
+          if (r < dMinR) dMinR = r;
+          if (r > dMaxR) dMaxR = r;
         }
       }
 
       function drawClimbingStemCubic(p0, p1, p2, p3, growProg, radBase, deep, bright, own) {
         if (growProg <= 0.005) return { tip: p0, tang: [0, 1, 0] };
         const g = bioEase(growProg);
-        const steps = 68;
+        const steps = 46;
         const maxSteps = Math.max(2, Math.floor(steps * g));
         let tip = p0;
 
@@ -600,8 +974,8 @@
           const [R, , F] = makeBasis(tang);
           const glow = (growProg < 0.99 && dTip < 0.15) ? (1.0 - dTip / 0.15) : 0;
 
-          for (let aI = 0; aI < 8; aI++) {
-            const a = (aI / 8) * Math.PI * 2;
+          for (let aI = 0; aI < 6; aI++) {
+            const a = (aI / 6) * Math.PI * 2;
             const ca = Math.cos(a), sa = Math.sin(a);
             const nxW = R[0] * ca + F[0] * sa;
             const nyW = R[1] * ca + F[1] * sa;
@@ -611,10 +985,19 @@
             const nyV = nyW * camCosP - nzY * camSinP;
             const nzV = nyW * camSinP + nzY * camCosP;
             const L = clamp(0.28 + 0.62 * Math.max(0, nxV * KEY_X + nyV * KEY_Y + nzV * KEY_Z) + glow * 0.35, 0.18, 1.0);
-            let fg = mix3(deep, bright, L);
-            if (glow > 0.05) fg = mix3(fg, [238, 255, 212], glow * 0.72);
-            const bg = mix3([2, 14, 18], deep, 0.55);
-            splat3D(pos[0] + nxW * rad, pos[1] + nyW * rad, pos[2] + nzW * rad, fg[0], fg[1], fg[2], bg[0], bg[1], bg[2], L, own, 1);
+            let fR = deep[0] + (bright[0] - deep[0]) * L;
+            let fG = deep[1] + (bright[1] - deep[1]) * L;
+            let fB = deep[2] + (bright[2] - deep[2]) * L;
+            if (glow > 0.05) {
+              const gt = glow * 0.72;
+              fR += (238 - fR) * gt; fG += (255 - fG) * gt; fB += (212 - fB) * gt;
+            }
+            splat3D(
+              pos[0] + nxW * rad, pos[1] + nyW * rad, pos[2] + nzW * rad,
+              fR, fG, fB,
+              2 + (deep[0] - 2) * 0.55, 14 + (deep[1] - 14) * 0.55, 18 + (deep[2] - 18) * 0.55,
+              L, own, 1
+            );
           }
         }
         if (growProg > 0.03 && growProg < 0.96) {
@@ -634,7 +1017,7 @@
         const p2 = [origin[0] + side * ln * 0.86 + sw * 0.7, origin[1] + ln * 0.32, origin[2] + fwd * ln * 0.55];
         const p3 = [origin[0] + side * ln * 1.08 + sw,       origin[1] - ln * 0.18, origin[2] + fwd * ln * 0.72];
 
-        const nu = 22, nv = 9;
+        const nu = 16, nv = 7;
         for (let i = 0; i < nu; i++) {
           const u = i / (nu - 1);
           const pos = evalCubic(p0, p1, p2, p3, u);
@@ -653,8 +1036,7 @@
             const midrib = Math.exp(-Math.pow(av / 0.14, 2)) * 0.26;
             const L = clamp(0.24 + 0.58 * (1.0 - 0.30 * u) * (1.0 - 0.30 * av) + midrib, 0.16, 0.95);
             const fg = ramp4([20, 78, 34], [54, 174, 68], [148, 244, 142], [230, 255, 218], L);
-            const bg = [6, 26, 20];
-            splat3D(wx, wy, wz, fg[0], fg[1], fg[2], bg[0], bg[1], bg[2], L, pid, 1);
+            splat3D(wx, wy, wz, fg[0], fg[1], fg[2], 6, 26, 20, L, pid, 1);
           }
         }
       }
@@ -663,8 +1045,10 @@
         const {
           origin, basis, azim, budScale, pOpen, length, maxW, r0,
           thC0, thC1, thC2, thO0, thO1, thO2, cupC, cupO,
-          pid, shape, nu, nv, sway
+          pid, shape, sway
         } = cfg;
+        const nu = Math.max(9, Math.round(cfg.nu * 0.78));
+        const nv = Math.max(6, Math.round(cfg.nv * 0.78));
 
         const bs = clamp(budScale, 0, 1);
         if (bs <= 0.03) return;
@@ -696,6 +1080,8 @@
         const ptx = -sa * R[0] + ca * F[0], pty = -sa * R[1] + ca * F[1], ptz = -sa * R[2] + ca * F[2];
         const cupAmt = mix(cupC, cupO, e);
         const sheen = Math.sin(clamp(pOpen, 0, 1) * Math.PI) * 0.14;
+        const ox = origin[0], oy = origin[1], oz = origin[2];
+        const invAspect = 1.0 / aspect;
 
         for (let i = 0; i < nu; i++) {
           const u = i / (nu - 1);
@@ -711,22 +1097,41 @@
           const inR = -Math.cos(th), inY = Math.sin(th);
           const inx = inR * prx + inY * A[0], iny = inR * pry + inY * A[1], inz = inR * prz + inY * A[2];
           const sr = spineR[i], sy = spineY[i];
+          const uRim = smoothstep(0.76, 1.0, u) * 0.16;
+          const ao = mix(0.46 + 0.54 * smoothstep(0.0, 0.45, u), 0.64 + 0.36 * smoothstep(0.0, 0.35, u), e);
+          const midDecay = 1.0 - 0.25 * u;
 
           for (let j = 0; j < nv; j++) {
             const v = (j / (nv - 1)) * 2.0 - 1.0;
-            const av = Math.abs(v);
+            const av = v < 0 ? -v : v;
             if (shape === 'sakura' && u > 0.78 && av < 0.24 && u > 1.0 - 0.22 * (1.0 - av / 0.24)) continue;
 
             const lat = v * wU;
-            const cupD = cupAmt * wU * Math.pow(av, 1.8);
+            const avSq = av * av;
+            const cupD = cupAmt * wU * avSq;
             const rr = sr + inR * cupD;
             const yy = sy + inY * cupD;
 
-            const wx = origin[0] + prx * rr + A[0] * yy + ptx * lat;
-            const wy = origin[1] + pry * rr + A[1] * yy + pty * lat;
-            const wz = origin[2] + prz * rr + A[2] * yy + ptz * lat;
+            const wx = ox + prx * rr + A[0] * yy + ptx * lat;
+            const wy = oy + pry * rr + A[1] * yy + pty * lat;
+            const wz = oz + prz * rr + A[2] * yy + ptz * lat;
 
-            const dCup = cupAmt * 1.8 * Math.pow(av + 1e-4, 0.8) * (v >= 0 ? 1 : -1);
+            // Early-Z projection check: skip normal/lighting/palette math completely if occluded!
+            const wyShift = wy - camOffsetY;
+            const rx = wx * camCosY + wz * camSinY;
+            const rz0 = -wx * camSinY + wz * camCosY;
+            const cy = wyShift * camCosP - rz0 * camSinP;
+            const cz = wyShift * camSinP + rz0 * camCosP;
+            const persp = 2.85 / (2.85 - cz);
+            const vScreen = bouquetBaseYFrac - cy * persp;
+            if (vScreen > waterlineFrac + 0.012) continue;
+            const c = ((bouquetCenterXFrac + rx * persp * invAspect) * cols + 0.5) | 0;
+            const r = (vScreen * rows + 0.5) | 0;
+            if (c < 1 || c >= cols - 1 || r < 1 || r >= wlRow) continue;
+            const gi = r * cols + c;
+            if (cz <= zBuf[gi]) continue;
+
+            const dCup = cupAmt * 1.9 * av * (v >= 0 ? 1 : -1);
             let nxW = inx - dCup * ptx, nyW = iny - dCup * pty, nzW = inz - dCup * ptz;
             const nl = Math.hypot(nxW, nyW, nzW) + 1e-6;
             nxW /= nl; nyW /= nl; nzW /= nl;
@@ -738,14 +1143,23 @@
             if (!isIn) { nxV = -nxV; nyV = -nyV; nzV = -nzV; }
 
             const key = Math.max(0, nxV * KEY_X + nyV * KEY_Y + nzV * KEY_Z);
-            const midrib = Math.exp(-Math.pow(av / 0.12, 2)) * (1.0 - 0.25 * u);
-            const rim = smoothstep(0.68, 1.0, av) * 0.22 + smoothstep(0.76, 1.0, u) * 0.16;
-            const ao = mix(0.46 + 0.54 * smoothstep(0.0, 0.45, u), 0.64 + 0.36 * smoothstep(0.0, 0.35, u), e);
+            const midrib = Math.exp(-(avSq * 69.44)) * midDecay;
+            const avRim = smoothstep(0.68, 1.0, av);
+            const rim = avRim * 0.22 + uRim;
             const shimmer = waveTable[((i * 3 + j * 5 + pid * 11) & 255)];
-            const L = clamp((((0.18 + 0.74 * key) * (isIn ? 1.0 : 0.76) * ao) + midrib * 0.14 + rim + smoothstep(0.68, 1.0, av) * sheen) * shimmer, 0.10, 1.0);
+            const L = clamp((((0.18 + 0.74 * key) * (isIn ? 1.0 : 0.76) * ao) + midrib * 0.14 + rim + avRim * sheen) * shimmer, 0.10, 1.0);
 
             const [fg, bg] = palFn(u, av, L, midrib, isIn, sheen);
-            splat3D(wx, wy, wz, fg[0], fg[1], fg[2], bg[0], bg[1], bg[2], L, pid, 2);
+            zBuf[gi] = cz;
+            lightGrid[gi] = L;
+            ownerGrid[gi] = pid;
+            layerGrid[gi] = 2;
+            fgRGrid[gi] = fg[0]; fgGGrid[gi] = fg[1]; fgBGrid[gi] = fg[2];
+            bgRGrid[gi] = bg[0]; bgGGrid[gi] = bg[1]; bgBGrid[gi] = bg[2];
+            if (c < dMinC) dMinC = c;
+            if (c > dMaxC) dMaxC = c;
+            if (r < dMinR) dMinR = r;
+            if (r > dMaxR) dMaxR = r;
           }
         }
       }
@@ -1226,195 +1640,80 @@
       }
 
       // ============================================================
-      // LARGE RIGHT-SIDE 3-SENTENCE POEM + DARK OCEAN MIRROR REFLECTION
+      // FAST CROPPED RIPPLED MIRROR REFLECTION (5px STRIPS, ZERO FULL-SCREEN FLIP!)
       // ============================================================
-      function drawThreeSentencePoem(simSec) {
-        const W = textCanvas.width, H = textCanvas.height;
-        textCtx.clearRect(0, 0, W, H);
-
-        const a1 = bioEase(clamp((simSec - 3.0) / 2.2, 0, 1));
-        const a2 = bioEase(clamp((simSec - 6.6) / 2.2, 0, 1));
-        const a3 = bioEase(clamp((simSec - 10.4) / 2.5, 0, 1));
-        if (a1 <= 0.005) return;
-
-        textCtx.save();
-        textCtx.scale(dpr, dpr);
-
-        const s1Pairs = ['A flower blooms upon', 'hearing your voice.'];
-        const s2Pairs = ['A flower blooms upon', 'seeing your smile.'];
-        const s3Pairs = ['I love you so much, Ayu,', 'and always have been.'];
-
-        const rightEdge = cssW * (isPortrait ? 0.93 : 0.94);
-        const maxBlockW = cssW * (isPortrait ? 0.85 : 0.45);
-
-        const poemSize = isPortrait
-          ? clamp(cssW * 0.058, 19.5, 26)
-          : clamp(cssW * 0.036, 30, 48);
-        const sigSize = poemSize * 0.88;
-        const lineGap = poemSize * 1.20;
-        const paraGap = poemSize * 0.44;
-        const sigGap  = sigSize * 1.22;
-
-        const poemFont = `italic 500 ${poemSize.toFixed(1)}px "Cormorant Garamond", Georgia, "Times New Roman", serif`;
-        const sigFont  = `600 ${sigSize.toFixed(1)}px "Cormorant Garamond", Georgia, "Times New Roman", serif`;
-
-        textCtx.textAlign = 'right';
-        textCtx.textBaseline = 'alphabetic';
-
-        function fitBalancedLines(preferredLines, font) {
-          textCtx.font = font;
-          const allFit = preferredLines.every((ln) => textCtx.measureText(ln).width <= maxBlockW);
-          if (allFit) return preferredLines;
-          const words = preferredLines.join(' ').split(' ');
-          const out = [];
-          let cur = '';
-          for (const w of words) {
-            const test = cur ? (cur + ' ' + w) : w;
-            if (textCtx.measureText(test).width > maxBlockW && cur) { out.push(cur); cur = w; }
-            else cur = test;
-          }
-          if (cur) out.push(cur);
-          return out;
-        }
-
-        const lines1 = fitBalancedLines(s1Pairs, poemFont);
-        const lines2 = fitBalancedLines(s2Pairs, poemFont);
-        const lines3 = fitBalancedLines(s3Pairs, sigFont);
-
-        const divPadTop = poemSize * 0.64;
-        const divPadBot = sigSize * 1.18;
-        const totalH = (lines1.length - 1) * lineGap
-                     + paraGap + lineGap
-                     + (lines2.length - 1) * lineGap
-                     + divPadTop + divPadBot
-                     + (lines3.length - 1) * sigGap
-                     + poemSize * 0.95;
-
-        // Desktop: rests cleanly above waterline on the right so its reflection mirrors seamlessly onto the dark sea below!
-        // Portrait phone: sits cleanly in the upper-right starry night sky above the tallest Lily with zero overlap!
-        let curY = isPortrait
-          ? (60 + poemSize)
-          : Math.max(78 + poemSize, (waterlinePx - 36) - totalH + poemSize * 0.85);
-
-        function paintBlock(lines, y0, font, fill, glowCol, alpha, stepH) {
-          if (alpha <= 0.01) return y0 + (lines.length - 1) * stepH;
-          textCtx.save();
-          textCtx.globalAlpha = alpha;
-          textCtx.font = font;
-          textCtx.shadowColor = glowCol;
-          textCtx.shadowBlur = 18;
-          textCtx.shadowOffsetY = 2;
-          textCtx.fillStyle = fill;
-          let y = y0;
-          const lift = (1 - alpha) * 12;
-          for (let i = 0; i < lines.length; i++) {
-            textCtx.fillText(lines[i], rightEdge, y + lift);
-            if (i < lines.length - 1) y += stepH;
-          }
-          textCtx.restore();
-          return y;
-        }
-
-        const endY1 = paintBlock(lines1, curY, poemFont, '#f8fbff', 'rgba(130, 192, 255, 0.45)', a1, lineGap);
-        const startY2 = endY1 + lineGap + paraGap * 0.55;
-        const endY2 = paintBlock(lines2, startY2, poemFont, '#fff4fa', 'rgba(255, 140, 206, 0.42)', a2, lineGap);
-
-        const divY = endY2 + divPadTop;
-        if (a3 > 0.01) {
-          textCtx.save();
-          textCtx.globalAlpha = a3 * 0.92;
-          const grad = textCtx.createLinearGradient(rightEdge - 148, divY, rightEdge - 18, divY);
-          grad.addColorStop(0, 'rgba(255, 228, 148, 0)');
-          grad.addColorStop(0.55, 'rgba(255, 234, 166, 0.92)');
-          grad.addColorStop(1, 'rgba(255, 228, 148, 0.25)');
-          textCtx.strokeStyle = grad;
-          textCtx.lineWidth = 1.25;
-          textCtx.beginPath();
-          textCtx.moveTo(rightEdge - 148, divY);
-          textCtx.lineTo(rightEdge - 20, divY);
-          textCtx.stroke();
-          textCtx.fillStyle = '#ffe594';
-          textCtx.shadowColor = 'rgba(255, 218, 118, 0.9)';
-          textCtx.shadowBlur = 12;
-          textCtx.font = '13px serif';
-          textCtx.textBaseline = 'middle';
-          textCtx.fillText('✦', rightEdge, divY);
-          textCtx.restore();
-        }
-
-        const startY3 = divY + divPadBot;
-        paintBlock(lines3, startY3, sigFont, '#ffe6a0', 'rgba(255, 208, 112, 0.55)', a3, sigGap);
-
-        textCtx.restore();
-      }
-
-      // Exact vertically flipped rippled ocean mirror reflection pass!
-      function drawRippledReflection(srcCanvas, srcWaterY, dstWaterY, dstH, t, baseAlpha, scaleY) {
-        const srcW = srcCanvas.width, dstW = mainCanvas.width;
-        const maxReflH = Math.min(dstH - dstWaterY, Math.round(srcWaterY * scaleY));
+      function drawRippledFromFlipped(flippedCan, dstX, dstY, boxW, boxH, dstWaterY, dstH, t, baseAlpha, fadePow) {
+        if (boxH <= 2 || boxW <= 2 || baseAlpha <= 0.01) return;
+        const maxReflH = Math.min(boxH, dstH - dstY);
         if (maxReflH <= 2) return;
+        const sliceH = Math.max(4, Math.round(5 * dpr));
+        const totalDepth = Math.max(1, dstH - dstWaterY);
 
-        if (flipCanvas.width !== dstW || flipCanvas.height !== maxReflH) {
-          flipCanvas.width = dstW;
-          flipCanvas.height = maxReflH;
-        }
-        flipCtx.clearRect(0, 0, dstW, maxReflH);
-        flipCtx.save();
-        flipCtx.translate(0, maxReflH);
-        flipCtx.scale(1, -1);
-        const srcH = maxReflH / scaleY;
-        flipCtx.drawImage(srcCanvas, 0, srcWaterY - srcH, srcW, srcH, 0, 0, dstW, maxReflH);
-        flipCtx.restore();
-
-        const sliceH = Math.max(2, Math.round(2 * dpr));
         mainCtx.save();
         for (let dy = 0; dy < maxReflH; dy += sliceH) {
-          const depthNorm = dy / Math.max(1, maxReflH);
-          let waveX = Math.sin(dy * 0.055 / dpr - t * 2.05) * (0.9 + depthNorm * 5.2) * dpr
-                    + Math.sin(dy * 0.13 / dpr + t * 1.40) * (0.4 + depthNorm * 2.0) * dpr;
+          const yScreen = dstY + dy;
+          if (yScreen < dstWaterY) continue;
+          const depthNorm = clamp((yScreen - dstWaterY) / totalDepth, 0, 1);
+          let waveX = Math.sin((yScreen - dstWaterY) * 0.055 / dpr - t * 2.05) * (0.9 + depthNorm * 5.2) * dpr
+                    + Math.sin((yScreen - dstWaterY) * 0.13 / dpr + t * 1.40) * (0.4 + depthNorm * 1.9) * dpr;
 
-          const yNorm = (dstWaterY + dy) / dstH;
-          for (let rI = 0; rI < ripples.length; rI++) {
-            const rp = ripples[rI];
-            const prog = rp.age / rp.maxAge;
-            const curRy = rp.maxR * prog * 0.28;
-            const distY = Math.abs(yNorm - rp.y);
-            if (Math.abs(distY - curRy) < 0.018) {
-              waveX += Math.sin((distY - curRy) * 260) * (1 - prog) * 7.5 * dpr;
+          if (ripples.length > 0) {
+            const yNorm = yScreen / dstH;
+            for (let rI = 0; rI < ripples.length; rI++) {
+              const rp = ripples[rI];
+              const prog = rp.age / rp.maxAge;
+              const curRy = rp.maxR * prog * 0.28;
+              const distY = Math.abs(yNorm - rp.y);
+              if (Math.abs(distY - curRy) < 0.020) {
+                waveX += Math.sin((distY - curRy) * 240) * (1 - prog) * 7.0 * dpr;
+              }
             }
           }
 
-          const alpha = baseAlpha * Math.pow(1 - depthNorm, 0.72);
+          const sh = Math.min(sliceH, maxReflH - dy);
+          const alpha = baseAlpha * Math.pow(1 - depthNorm, fadePow);
+          if (alpha <= 0.01) continue;
           mainCtx.globalAlpha = clamp(alpha, 0, 1);
-          mainCtx.drawImage(flipCanvas, 0, dy, dstW, sliceH, waveX, dstWaterY + dy, dstW, sliceH + 0.5);
+          mainCtx.drawImage(flippedCan, 0, dy, boxW, sh, dstX + waveX, yScreen, boxW, sh + 0.6);
         }
         mainCtx.restore();
       }
 
       // ============================================================
-      // MAIN FRAME COMPOSITOR: STARRY NIGHT SKY + SHOOTING STARS + DARK AESTHETIC SEA + GLOWING 8 FLOWERS!
+      // MAIN FRAME COMPOSITOR (60FPS SKY/METEORS/SEA + 30FPS 3D ASCII FLOWERS!)
       // ============================================================
+      let lastStageIdx = -1;
+      let lastPctStr = '';
+
       function updateStageBadge(simSec) {
         const pct = clamp((simSec / TOTAL_DURATION) * 100, 0, 100);
-        progressBar.style.width = `${pct.toFixed(1)}%`;
-        progressBar.style.opacity = simSec >= TOTAL_DURATION ? '0.25' : '1';
+        const pctStr = `${pct.toFixed(0)}%`;
+        if (pctStr !== lastPctStr) {
+          lastPctStr = pctStr;
+          progressBar.style.width = `${pct.toFixed(1)}%`;
+          progressBar.style.opacity = simSec >= TOTAL_DURATION ? '0.25' : '1';
+        }
 
-        if (simSec < 3.6) {
-          stageBadge.textContent = 'Growing from the sea';
-          stageDot.style.background = '#8cf0a4';
-          stageDot.style.boxShadow = '0 0 8px #8cf0a4';
-        } else if (simSec < 6.4) {
-          stageBadge.textContent = 'Buds awakening';
-          stageDot.style.background = '#ffe48e';
-          stageDot.style.boxShadow = '0 0 8px #ffe48e';
-        } else if (simSec < 16.0) {
-          stageBadge.textContent = 'Blooming for Ayu';
-          stageDot.style.background = '#ff98cc';
-          stageDot.style.boxShadow = '0 0 8px #ff98cc';
-        } else {
-          stageBadge.textContent = 'In full bloom · For Ayu';
-          stageDot.style.background = '#ffe48e';
-          stageDot.style.boxShadow = '0 0 8px #ffe48e';
+        const stIdx = simSec < 3.6 ? 0 : (simSec < 6.4 ? 1 : (simSec < 16.0 ? 2 : 3));
+        if (stIdx !== lastStageIdx) {
+          lastStageIdx = stIdx;
+          if (stIdx === 0) {
+            stageBadge.textContent = 'Growing from the sea';
+            stageDot.style.background = '#8cf0a4';
+            stageDot.style.boxShadow = '0 0 8px #8cf0a4';
+          } else if (stIdx === 1) {
+            stageBadge.textContent = 'Buds awakening';
+            stageDot.style.background = '#ffe48e';
+            stageDot.style.boxShadow = '0 0 8px #ffe48e';
+          } else if (stIdx === 2) {
+            stageBadge.textContent = 'Blooming for Ayu';
+            stageDot.style.background = '#ff98cc';
+            stageDot.style.boxShadow = '0 0 8px #ff98cc';
+          } else {
+            stageBadge.textContent = 'In full bloom · For Ayu';
+            stageDot.style.background = '#ffe48e';
+            stageDot.style.boxShadow = '0 0 8px #ffe48e';
+          }
         }
 
         if (showLabels) {
@@ -1427,6 +1726,183 @@
         }
       }
 
+      function updateFlowerBuffers(simSec, t, dtFlower) {
+        const W = mainCanvas.width, H = mainCanvas.height;
+        const wlY = Math.round(H * waterlineFrac);
+
+        for (let k = 0; k < 256; k++) {
+          waveTable[k] = 0.93 + 0.07 * Math.sin(t * 1.15 + k * 0.073);
+        }
+
+        // Only clear up to wlRow (skips empty lower 30% below waterline!)
+        const activeCells = wlRow * cols;
+        zBuf.fill(-1e9, 0, activeCells);
+        lightGrid.fill(0, 0, activeCells);
+        ownerGrid.fill(0, 0, activeCells);
+        layerGrid.fill(0, 0, activeCells);
+
+        dMinC = cols - 2; dMaxC = 1; dMinR = wlRow - 1; dMaxR = 1;
+        renderOrganicGarden(simSec, t);
+
+        if (simSec > 7.5) {
+          const driftA = smoothstep(7.5, 11.5, simSec);
+          for (const sp of sakuraPetals) {
+            if (!paused) {
+              sp.x += (sp.vx + Math.sin(t * 1.3 + sp.phase) * 0.008) * dtFlower;
+              sp.y += sp.vy * dtFlower;
+              if (sp.y >= waterlineFrac - 0.01 || sp.x < 0.02) {
+                if (sp.y >= waterlineFrac - 0.01) spawnRipple(sp.x, waterlineFrac + 0.02, 0.55);
+                sp.x = bouquetCenterXFrac + 0.06 + Math.random() * 0.16;
+                sp.y = waterlineFrac - 0.20 - Math.random() * 0.18;
+              }
+            }
+            const c = (sp.x * cols) | 0;
+            const r = (sp.y * rows) | 0;
+            if (c >= 1 && c < cols - 1 && r >= 1 && r < wlRow) {
+              const gi = r * cols + c;
+              if (layerGrid[gi] === 0) {
+                lightGrid[gi] = 0.90 * driftA;
+                layerGrid[gi] = 5;
+                fgRGrid[gi] = 255; fgGGrid[gi] = 204; fgBGrid[gi] = 232;
+                bgRGrid[gi] = 48;  bgGGrid[gi] = 14;  bgBGrid[gi] = 42;
+                if (c < dMinC) dMinC = c;
+                if (c > dMaxC) dMaxC = c;
+                if (r < dMinR) dMinR = r;
+                if (r > dMaxR) dMaxR = r;
+              }
+            }
+          }
+        }
+
+        // Union of previous and current dirty bounds -> only clear & rasterize the active flower region!
+        const uMinC = Math.max(1, Math.min(prevMinC, dMinC) - 1);
+        const uMaxC = Math.min(cols - 2, Math.max(prevMaxC, dMaxC) + 1);
+        const uMinR = Math.max(1, Math.min(prevMinR, dMinR) - 1);
+        const uMaxR = Math.min(wlRow - 1, Math.max(prevMaxR, dMaxR) + 1);
+
+        if (uMaxC >= uMinC && uMaxR >= uMinR) {
+          const pxStart = uMinC * CELL_W;
+          const pxEnd = (uMaxC + 1) * CELL_W;
+          for (let r = uMinR; r <= uMaxR; r++) {
+            hazePixels32.fill(0x00000000, r * cols + uMinC, r * cols + uMaxC + 1);
+            const py0 = r * CELL_H;
+            for (let gy = 0; gy < CELL_H; gy++) {
+              const rowBase = (py0 + gy) * bufW;
+              flowerPixels32.fill(0x00000000, rowBase + pxStart, rowBase + pxEnd);
+            }
+          }
+        }
+
+        const rampMax = RAMP.length - 1;
+        if (dMaxC >= dMinC && dMaxR >= dMinR) {
+          for (let r = dMinR; r <= dMaxR; r++) {
+            const rowOff = r * cols;
+            const py0 = r * CELL_H;
+            for (let c = dMinC; c <= dMaxC; c++) {
+              const gi = rowOff + c;
+              const L = lightGrid[gi];
+              if (L <= 0.025) continue;
+
+              const layer = layerGrid[gi];
+              let glyphIdx;
+              if (layer === 5) {
+                glyphIdx = ((c + r) & 1) ? IDX_TILDE : 7;
+              } else if (layer === 4) {
+                glyphIdx = L > 0.78 ? IDX_STAR4 : (L > 0.55 ? IDX_DEG : 1);
+              } else {
+                const own = ownerGrid[gi];
+                const isBoundary = (
+                  ownerGrid[gi - 1] !== own || ownerGrid[gi + 1] !== own ||
+                  ownerGrid[gi - cols] !== own || ownerGrid[gi + cols] !== own
+                );
+                const across = lightGrid[gi + 1] - lightGrid[gi - 1];
+                const down = lightGrid[gi + cols] - lightGrid[gi - cols];
+                const ax = across < 0 ? -across : across;
+                const ay = down < 0 ? -down : down;
+
+                if ((isBoundary && ax + ay > 0.16 && L < 0.86) || (layer === 1 && ax + ay > 0.24)) {
+                  if (ax > 1.85 * ay) glyphIdx = IDX_PIPE;
+                  else if (ay > 1.85 * ax) glyphIdx = down < 0 ? IDX_UNDER : IDX_DASH;
+                  else glyphIdx = (across * down > 0) ? IDX_SLASH : IDX_BSLASH;
+                } else {
+                  glyphIdx = Math.min(rampMax, Math.max(1, (L * RAMP.length) | 0));
+                }
+              }
+
+              const fgR = fgRGrid[gi], fgG = fgGGrid[gi], fgB = fgBGrid[gi];
+              const bgR = bgRGrid[gi], bgG = bgGGrid[gi], bgB = bgBGrid[gi];
+              const hA = clamp((L * 215) | 0, 0, 235);
+              hazePixels32[gi] = (hA << 24) | (fgB << 16) | (fgG << 8) | fgR;
+
+              const maskBase = glyphIdx * CELL_W * CELL_H;
+              const px0 = c * CELL_W;
+              const baseBgAlpha = (layer === 4 || layer === 5) ? 0 : (layer === 1 ? 82 : 122);
+              const bgPacked = baseBgAlpha === 0 ? 0 : ((baseBgAlpha << 24) | (bgB << 16) | (bgG << 8) | bgR);
+
+              for (let gy = 0; gy < CELL_H; gy++) {
+                let dstIdx = (py0 + gy) * bufW + px0;
+                let mIdx = maskBase + gy * CELL_W;
+                for (let gx = 0; gx < CELL_W; gx++, dstIdx++, mIdx++) {
+                  const a = glyphMasks[mIdx];
+                  if (a === 0) {
+                    flowerPixels32[dstIdx] = bgPacked;
+                  } else if (a >= 240) {
+                    flowerPixels32[dstIdx] = 0xff000000 | (fgB << 16) | (fgG << 8) | fgR;
+                  } else {
+                    const invA = 255 - a;
+                    const outA = Math.min(255, a + ((baseBgAlpha * invA) >> 8));
+                    const rOut = (fgR * a + bgR * invA) >> 8;
+                    const gOut = (fgG * a + bgG * invA) >> 8;
+                    const bOut = (fgB * a + bgB * invA) >> 8;
+                    flowerPixels32[dstIdx] = (outA << 24) | (bOut << 16) | (gOut << 8) | rOut;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        if (uMaxC >= uMinC && uMaxR >= uMinR) {
+          const dx = uMinC * CELL_W, dy = uMinR * CELL_H;
+          const dw = (uMaxC - uMinC + 1) * CELL_W, dh = (uMaxR - uMinR + 1) * CELL_H;
+          flowerCtx.putImageData(flowerImgData, 0, 0, dx, dy, dw, dh);
+          hazeCtx.putImageData(hazeImgData, 0, 0, uMinC, uMinR, uMaxC - uMinC + 1, uMaxR - uMinR + 1);
+          blurCtx.clearRect(0, 0, blurCanvas.width, blurCanvas.height);
+          blurCtx.drawImage(hazeCanvas, 0, 0, cols, wlRow, 0, 0, blurCanvas.width, Math.ceil((wlRow / rows) * blurCanvas.height));
+        }
+
+        prevMinC = dMinC; prevMaxC = dMaxC; prevMinR = dMinR; prevMaxR = dMaxR;
+
+        // Pre-flip ONLY the horizontal bounding box of the flowers onto flowerFlipCanvas (rebuilt at 30fps!)
+        const srcWaterY = Math.round(bufH * waterlineFrac);
+        const reflScaleY = 0.84;
+        const maxReflH = Math.min(H - wlY, Math.round(srcWaterY * reflScaleY));
+        if (dMaxC >= dMinC && maxReflH > 2) {
+          const fx0 = Math.max(0, Math.floor((dMinC / cols) * W) - 6);
+          const fx1 = Math.min(W, Math.ceil(((dMaxC + 1) / cols) * W) + 6);
+          const fw = Math.max(2, fx1 - fx0);
+          if (flowerFlipCanvas.width !== fw || flowerFlipCanvas.height !== maxReflH) {
+            flowerFlipCanvas.width = fw;
+            flowerFlipCanvas.height = maxReflH;
+          }
+          flowerFlipCtx.clearRect(0, 0, fw, maxReflH);
+          flowerFlipCtx.save();
+          flowerFlipCtx.translate(0, maxReflH);
+          flowerFlipCtx.scale(1, -1);
+          const sX = (fx0 / W) * bufW;
+          const sW = (fw / W) * bufW;
+          const sH = maxReflH / reflScaleY;
+          flowerFlipCtx.drawImage(flowerCanvas, sX, srcWaterY - sH, sW, sH, 0, 0, fw, maxReflH);
+          flowerFlipCtx.restore();
+          flowerFlipX = fx0;
+          flowerFlipW = fw;
+          flowerFlipH = maxReflH;
+        } else {
+          flowerFlipW = 0;
+          flowerFlipH = 0;
+        }
+      }
+
       function renderFrame(now) {
         const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) * 0.001));
         lastFrameTime = now;
@@ -1434,6 +1910,7 @@
         if (!paused) {
           elapsedSim += dt;
           totalTime += dt;
+          flowerAccum += dt;
         }
         const t = totalTime;
 
@@ -1450,241 +1927,73 @@
         camCosP = Math.cos(pitchRad);
         camSinP = Math.sin(pitchRad);
 
-        for (let k = 0; k < 256; k++) {
-          waveTable[k] = 0.93 + 0.07 * Math.sin(t * 1.15 + k * 0.073);
-        }
-
         updateNightEffects(dt);
 
-        // --- STEP A: RENDER 8 LUMINOUS ASCII FLOWERS ONTO TRANSPARENT flowerCanvas ---
-        zBuf.fill(-1e9);
-        lightGrid.fill(0);
-        ownerGrid.fill(0);
-        layerGrid.fill(0);
-
-        renderOrganicGarden(elapsedSim, t);
-
-        if (elapsedSim > 7.5) {
-          const driftA = smoothstep(7.5, 11.5, elapsedSim);
-          for (const sp of sakuraPetals) {
-            if (!paused) {
-              sp.x += (sp.vx + Math.sin(t * 1.3 + sp.phase) * 0.008) * dt;
-              sp.y += sp.vy * dt;
-              if (sp.y >= waterlineFrac - 0.01 || sp.x < 0.02) {
-                if (sp.y >= waterlineFrac - 0.01) spawnRipple(sp.x, waterlineFrac + 0.02, 0.55);
-                sp.x = bouquetCenterXFrac + 0.08 + Math.random() * 0.18;
-                sp.y = waterlineFrac - 0.22 - Math.random() * 0.20;
-              }
-            }
-            const c = Math.floor(sp.x * cols);
-            const r = Math.floor(sp.y * rows);
-            if (c >= 1 && c < cols - 1 && r >= 1 && r < rows - 1) {
-              const gi = r * cols + c;
-              if (layerGrid[gi] === 0) {
-                lightGrid[gi] = 0.90 * driftA;
-                layerGrid[gi] = 5;
-                fgRGrid[gi] = 255; fgGGrid[gi] = 204; fgBGrid[gi] = 232;
-                bgRGrid[gi] = 48;  bgGGrid[gi] = 14;  bgBGrid[gi] = 42;
-              }
-            }
-          }
+        // --- STEP A: UPDATE 3D ASCII FLOWERS AT SILKY 30FPS (OR IMMEDIATELY WHILE DRAGGING!) ---
+        if (forceFlowerUpdate || dragging || flowerAccum >= 0.032) {
+          const dtF = Math.min(0.08, Math.max(dt, flowerAccum));
+          flowerAccum = 0;
+          forceFlowerUpdate = false;
+          updateFlowerBuffers(elapsedSim, t, dtF);
         }
 
-        flowerPixels32.fill(0x00000000);
-        hazePixels32.fill(0x00000000);
-        const rampMax = RAMP.length - 1;
-
-        for (let r = 1; r < rows - 1; r++) {
-          const rowOff = r * cols;
-          const py0 = r * CELL_H;
-          for (let c = 1; c < cols - 1; c++) {
-            const gi = rowOff + c;
-            const L = lightGrid[gi];
-            if (L <= 0.025) continue;
-
-            const layer = layerGrid[gi];
-            let glyphIdx;
-            if (layer === 5) {
-              glyphIdx = ((c + r) & 1) ? IDX_TILDE : 7;
-            } else if (layer === 4) {
-              glyphIdx = L > 0.78 ? IDX_STAR4 : (L > 0.55 ? IDX_DEG : 1);
-            } else {
-              const own = ownerGrid[gi];
-              const isBoundary = (
-                ownerGrid[gi - 1] !== own || ownerGrid[gi + 1] !== own ||
-                ownerGrid[gi - cols] !== own || ownerGrid[gi + cols] !== own
-              );
-              const across = lightGrid[gi + 1] - lightGrid[gi - 1];
-              const down = lightGrid[gi + cols] - lightGrid[gi - cols];
-              const ax = Math.abs(across), ay = Math.abs(down);
-
-              if ((isBoundary && ax + ay > 0.16 && L < 0.86) || (layer === 1 && ax + ay > 0.24)) {
-                if (ax > 1.85 * ay) glyphIdx = IDX_PIPE;
-                else if (ay > 1.85 * ax) glyphIdx = down < 0 ? IDX_UNDER : IDX_DASH;
-                else glyphIdx = (across * down > 0) ? IDX_SLASH : IDX_BSLASH;
-              } else {
-                glyphIdx = Math.min(rampMax, Math.max(1, (L * RAMP.length) | 0));
-              }
-            }
-
-            const fgR = fgRGrid[gi], fgG = fgGGrid[gi], fgB = fgBGrid[gi];
-            const bgR = bgRGrid[gi], bgG = bgGGrid[gi], bgB = bgBGrid[gi];
-            const hA = clamp((L * 215) | 0, 0, 235);
-            hazePixels32[gi] = (hA << 24) | (fgB << 16) | (fgG << 8) | fgR;
-
-            const maskBase = glyphIdx * CELL_W * CELL_H;
-            const px0 = c * CELL_W;
-            const baseBgAlpha = (layer === 4 || layer === 5) ? 0 : (layer === 1 ? 82 : 122);
-            const bgPacked = baseBgAlpha === 0 ? 0 : ((baseBgAlpha << 24) | (bgB << 16) | (bgG << 8) | bgR);
-
-            for (let gy = 0; gy < CELL_H; gy++) {
-              let dstIdx = (py0 + gy) * bufW + px0;
-              let mIdx = maskBase + gy * CELL_W;
-              for (let gx = 0; gx < CELL_W; gx++, dstIdx++, mIdx++) {
-                const a = glyphMasks[mIdx];
-                if (a === 0) {
-                  flowerPixels32[dstIdx] = bgPacked;
-                } else if (a >= 240) {
-                  flowerPixels32[dstIdx] = 0xff000000 | (fgB << 16) | (fgG << 8) | fgR;
-                } else {
-                  const invA = 255 - a;
-                  const outA = Math.min(255, a + ((baseBgAlpha * invA) >> 8));
-                  const rOut = (fgR * a + bgR * invA) >> 8;
-                  const gOut = (fgG * a + bgG * invA) >> 8;
-                  const bOut = (fgB * a + bgB * invA) >> 8;
-                  flowerPixels32[dstIdx] = (outA << 24) | (bOut << 16) | (gOut << 8) | rOut;
-                }
-              }
-            }
-          }
-        }
-        flowerCtx.putImageData(flowerImgData, 0, 0);
-        hazeCtx.putImageData(hazeImgData, 0, 0);
-        blurCtx.clearRect(0, 0, blurCanvas.width, blurCanvas.height);
-        blurCtx.drawImage(hazeCanvas, 0, 0, blurCanvas.width, blurCanvas.height);
-
-        // --- STEP B: DRAW PHOTO-MATCHED STARRY NIGHT SKY + SHOOTING STARS + DARK AESTHETIC OCEAN ---
+        // --- STEP B: ULTRA-FAST COMPOSITE OF CACHED NIGHT SKY + TWINKLE + METEORS + DARK SEA + FLOWERS + BOLD ASCII POEM ---
         const W = mainCanvas.width, H = mainCanvas.height;
         const wlY = Math.round(H * waterlineFrac);
 
-        // 1. Exact midnight-indigo -> horizon twilight-teal gradient from user's starry photo!
-        const skyGrad = mainCtx.createLinearGradient(0, 0, 0, wlY);
-        skyGrad.addColorStop(0.00, '#010308');
-        skyGrad.addColorStop(0.32, '#030916');
-        skyGrad.addColorStop(0.66, '#06162d');
-        skyGrad.addColorStop(0.88, '#0b2a4d');
-        skyGrad.addColorStop(1.00, '#13466f');
-        mainCtx.fillStyle = skyGrad;
-        mainCtx.fillRect(0, 0, W, wlY + 2);
+        // 1. Single fast blit for photo-matched night sky, static stars & dark aesthetic sea!
+        mainCtx.drawImage(bgCacheCanvas, 0, 0);
 
-        // Soft twilight blue horizon glow (right-bottom glow just like the photo!)
-        const horGlow = mainCtx.createRadialGradient(W * 0.62, wlY, 10, W * 0.62, wlY, W * 0.62);
-        horGlow.addColorStop(0.0, 'rgba(30, 102, 152, 0.34)');
-        horGlow.addColorStop(0.5, 'rgba(14, 56, 98, 0.14)');
-        horGlow.addColorStop(1.0, 'rgba(4, 16, 36, 0)');
-        mainCtx.fillStyle = horGlow;
-        mainCtx.fillRect(0, 0, W, wlY);
-
-        // 2. Hundreds of twinkling stars across the night sky!
+        // 2. Smooth 2-layer twinkling starfield (2 fast blits instead of 780 arc() calls!)
         mainCtx.save();
-        for (let i = 0; i < stars.length; i++) {
-          const st = stars[i];
-          const tw = 0.52 + 0.48 * Math.sin(t * st.speed + st.phase);
-          const alpha = st.baseA * tw;
-          const sx = st.x * W;
-          const sy = st.y * H;
-          const sr = st.r * dpr;
-          mainCtx.fillStyle = `rgba(${st.rgb[0]}, ${st.rgb[1]}, ${st.rgb[2]}, ${alpha.toFixed(3)})`;
-          mainCtx.beginPath();
-          mainCtx.arc(sx, sy, sr, 0, Math.PI * 2);
-          mainCtx.fill();
-
-          if (st.flare && tw > 0.65) {
-            const fl = sr * (2.4 + tw * 1.4);
-            const gFlare = mainCtx.createRadialGradient(sx, sy, 0, sx, sy, fl * 1.05);
-            gFlare.addColorStop(0, `rgba(${st.rgb[0]}, ${st.rgb[1]}, ${st.rgb[2]}, ${(alpha * 0.42).toFixed(3)})`);
-            gFlare.addColorStop(1, `rgba(${st.rgb[0]}, ${st.rgb[1]}, ${st.rgb[2]}, 0)`);
-            mainCtx.fillStyle = gFlare;
-            mainCtx.beginPath();
-            mainCtx.arc(sx, sy, fl * 1.05, 0, Math.PI * 2);
-            mainCtx.fill();
-
-            mainCtx.strokeStyle = `rgba(${st.rgb[0]}, ${st.rgb[1]}, ${st.rgb[2]}, ${(alpha * 0.36).toFixed(3)})`;
-            mainCtx.lineWidth = 0.6 * dpr;
-            mainCtx.beginPath();
-            mainCtx.moveTo(sx - fl, sy); mainCtx.lineTo(sx + fl, sy);
-            mainCtx.moveTo(sx, sy - fl); mainCtx.lineTo(sx, sy + fl);
-            mainCtx.stroke();
-          }
-        }
-
-        // 3. Shooting Stars (bintang jatuh) streaking across the night sky!
-        for (const m of shootingStars) {
-          const prog = m.age / m.maxAge;
-          const env = Math.sin(clamp(prog, 0, 1) * Math.PI);
-          const hx = m.x * W, hy = m.y * H;
-          const spd = Math.hypot(m.vx, m.vy) + 1e-5;
-          const tx = hx - (m.vx / spd) * m.tailLen * Math.max(W, H) * (0.4 + 0.6 * env);
-          const ty = hy - (m.vy / spd) * m.tailLen * Math.max(W, H) * (0.4 + 0.6 * env);
-
-          const mg = mainCtx.createLinearGradient(tx, ty, hx, hy);
-          mg.addColorStop(0.0, 'rgba(140, 200, 255, 0)');
-          mg.addColorStop(0.62, m.warm ? `rgba(255, 224, 152, ${(env * 0.55).toFixed(3)})` : `rgba(176, 222, 255, ${(env * 0.60).toFixed(3)})`);
-          mg.addColorStop(1.0, `rgba(255, 255, 255, ${(env * 0.98).toFixed(3)})`);
-
-          mainCtx.strokeStyle = mg;
-          mainCtx.lineWidth = 1.8 * dpr;
-          mainCtx.lineCap = 'round';
-          mainCtx.beginPath();
-          mainCtx.moveTo(tx, ty);
-          mainCtx.lineTo(hx, hy);
-          mainCtx.stroke();
-
-          // Soft glowing star head aura + crisp core
-          const hg = mainCtx.createRadialGradient(hx, hy, 0, hx, hy, 8.5 * dpr);
-          hg.addColorStop(0, `rgba(255, 255, 255, ${(env * 0.85).toFixed(3)})`);
-          hg.addColorStop(0.4, m.warm ? `rgba(255, 226, 158, ${(env * 0.35).toFixed(3)})` : `rgba(168, 220, 255, ${(env * 0.38).toFixed(3)})`);
-          hg.addColorStop(1, 'rgba(140, 200, 255, 0)');
-          mainCtx.fillStyle = hg;
-          mainCtx.beginPath();
-          mainCtx.arc(hx, hy, 8.5 * dpr, 0, Math.PI * 2);
-          mainCtx.fill();
-
-          mainCtx.fillStyle = `rgba(255, 255, 255, ${(env * 0.98).toFixed(3)})`;
-          mainCtx.beginPath();
-          mainCtx.arc(hx, hy, 1.8 * dpr, 0, Math.PI * 2);
-          mainCtx.fill();
-        }
+        mainCtx.globalAlpha = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(t * 2.15));
+        mainCtx.drawImage(twinkleCanvasA, 0, 0);
+        mainCtx.globalAlpha = 0.42 + 0.58 * (0.5 + 0.5 * Math.cos(t * 1.65));
+        mainCtx.drawImage(twinkleCanvasB, 0, 0);
         mainCtx.restore();
 
-        // 4. DARK AESTHETIC NIGHT OCEAN BELOW WATERLINE!
-        const seaGrad = mainCtx.createLinearGradient(0, wlY, 0, H);
-        seaGrad.addColorStop(0.00, '#103c62');
-        seaGrad.addColorStop(0.14, '#092442');
-        seaGrad.addColorStop(0.48, '#041226');
-        seaGrad.addColorStop(1.00, '#010610');
-        mainCtx.fillStyle = seaGrad;
-        mainCtx.fillRect(0, wlY, W, H - wlY);
+        // 3. Shooting Stars (bintang jatuh) streaking across the starry sky!
+        if (shootingStars.length > 0) {
+          mainCtx.save();
+          mainCtx.lineCap = 'round';
+          for (const m of shootingStars) {
+            const prog = m.age / m.maxAge;
+            const env = Math.sin(clamp(prog, 0, 1) * Math.PI);
+            const hx = m.x * W, hy = m.y * H;
+            const spd = Math.hypot(m.vx, m.vy) + 1e-5;
+            const tx = hx - (m.vx / spd) * m.tailLen * Math.max(W, H) * (0.4 + 0.6 * env);
+            const ty = hy - (m.vy / spd) * m.tailLen * Math.max(W, H) * (0.4 + 0.6 * env);
 
-        // Shimmering starlight reflections & subtle dark ocean horizontal wave glints!
+            const mg = mainCtx.createLinearGradient(tx, ty, hx, hy);
+            mg.addColorStop(0.0, 'rgba(140, 200, 255, 0)');
+            mg.addColorStop(0.62, m.warm ? `rgba(255, 224, 152, ${(env * 0.55).toFixed(3)})` : `rgba(176, 222, 255, ${(env * 0.60).toFixed(3)})`);
+            mg.addColorStop(1.0, `rgba(255, 255, 255, ${(env * 0.98).toFixed(3)})`);
+
+            mainCtx.strokeStyle = mg;
+            mainCtx.lineWidth = 1.8 * dpr;
+            mainCtx.beginPath();
+            mainCtx.moveTo(tx, ty);
+            mainCtx.lineTo(hx, hy);
+            mainCtx.stroke();
+
+            mainCtx.fillStyle = `rgba(255, 255, 255, ${(env * 0.96).toFixed(3)})`;
+            mainCtx.beginPath();
+            mainCtx.arc(hx, hy, 2.1 * dpr, 0, Math.PI * 2);
+            mainCtx.fill();
+          }
+          mainCtx.restore();
+        }
+
+        // 4. Shimmering starlight glints & subtle dark-sea wave bands (compact pre-filtered oceanStars!)
         mainCtx.save();
-        mainCtx.beginPath();
-        mainCtx.rect(0, wlY, W, H - wlY);
-        mainCtx.clip();
-
-        for (let i = 0; i < stars.length; i++) {
-          const st = stars[i];
-          if (st.baseA < 0.42) continue;
-          const distAbove = waterlineFrac - st.y;
-          const ry = waterlineFrac + distAbove * 0.62;
-          if (ry > 0.99) continue;
-          const depthN = (ry - waterlineFrac) / (1 - waterlineFrac);
-          const waveX = Math.sin(ry * 78 - t * 2.1 + st.phase) * (1.8 + depthN * 6.5) * dpr;
+        for (let i = 0; i < oceanStars.length; i++) {
+          const st = oceanStars[i];
+          const waveX = Math.sin(st.ry * 78 - t * 2.1 + st.phase) * (1.8 + st.depthN * 6.0) * dpr;
           const tw = 0.45 + 0.55 * Math.sin(t * st.speed + st.phase);
-          const a = st.baseA * tw * 0.40 * (1 - depthN * 0.62);
-          const glintW = (st.r * (2.6 + depthN * 5.2)) * dpr;
-          mainCtx.fillStyle = `rgba(${st.rgb[0]}, ${st.rgb[1]}, ${st.rgb[2]}, ${a.toFixed(3)})`;
-          mainCtx.fillRect(st.x * W + waveX - glintW * 0.5, ry * H, glintW, 1.05 * dpr);
+          mainCtx.globalAlpha = st.baseA * tw * 0.42 * (1 - st.depthN * 0.62);
+          mainCtx.fillStyle = st.color;
+          const glintW = (st.r * (2.6 + st.depthN * 5.0)) * dpr;
+          mainCtx.fillRect(st.x * W + waveX - glintW * 0.5, st.ry * H, glintW, 1.1 * dpr);
         }
 
         // Reflected shooting stars glistening briefly in the dark ocean!
@@ -1697,7 +2006,8 @@
           const spd = Math.hypot(m.vx, m.vy) + 1e-5;
           const tx = hx - (m.vx / spd) * m.tailLen * Math.max(W, H) * 0.45;
           const ty = rHy + (m.vy / spd) * m.tailLen * Math.max(W, H) * 0.25;
-          mainCtx.strokeStyle = `rgba(176, 224, 255, ${(env * 0.30).toFixed(3)})`;
+          mainCtx.globalAlpha = env * 0.30;
+          mainCtx.strokeStyle = '#b0e0ff';
           mainCtx.lineWidth = 2.0 * dpr;
           mainCtx.beginPath();
           mainCtx.moveTo(tx, ty);
@@ -1706,28 +2016,28 @@
         }
 
         // Subtle dark-sea wave shimmer bands catching the horizon twilight
-        for (let b = 0; b < 28; b++) {
-          const bn = b / 28;
+        mainCtx.fillStyle = '#60b2e8';
+        for (let b = 0; b < 20; b++) {
+          const bn = b / 20;
           const y = wlY + Math.pow(bn, 1.50) * (H - wlY);
-          const sway = Math.sin(t * 1.05 + b * 1.65) * 32 * dpr;
-          const bw = (70 + bn * 240) * dpr;
+          const sway = Math.sin(t * 1.05 + b * 1.65) * 30 * dpr;
+          const bw = (72 + bn * 230) * dpr;
           const bx = ((b * 173 + 61) % W) + sway;
-          mainCtx.fillStyle = `rgba(96, 178, 232, ${(0.085 * (1 - bn * 0.65)).toFixed(3)})`;
+          mainCtx.globalAlpha = 0.08 * (1 - bn * 0.65);
           mainCtx.fillRect(bx - bw * 0.5, y, bw, (0.9 + bn * 1.2) * dpr);
         }
         mainCtx.restore();
 
-        // 5. Render the 3 large poetic sentences onto transparent textCanvas
-        drawThreeSentencePoem(elapsedSim);
+        // 5. FAST CROPPED RIPPLED MIRROR REFLECTION OF ALL 8 GLOWING FLOWERS ON THE DARK SEA!
+        if (flowerFlipW > 0 && flowerFlipH > 0) {
+          drawRippledFromFlipped(flowerFlipCanvas, flowerFlipX, wlY, flowerFlipW, flowerFlipH, wlY, H, t, 0.64, 0.72);
+        }
 
-        // 6. REAL-TIME RIPPLED MIRROR REFLECTION OF ALL 8 GLOWING FLOWERS ON THE DARK SEA!
-        drawRippledReflection(flowerCanvas, Math.round(bufH * waterlineFrac), wlY, H, t, 0.64, 0.84);
-
-        // Soft bioluminescent reflection aura on the dark ocean beneath the flowers
+        // Soft bioluminescent reflection aura on the dark ocean beneath the centered bouquet
         mainCtx.save();
         mainCtx.globalCompositeOperation = 'lighter';
         const lotusCx = W * (bouquetCenterXFrac + (0.02 * sceneScale) / aspect);
-        const reflGlow = mainCtx.createRadialGradient(lotusCx, wlY + 45 * dpr, 4, lotusCx, wlY + 55 * dpr, Math.min(W, H) * 0.34);
+        const reflGlow = mainCtx.createRadialGradient(lotusCx, wlY + 42 * dpr, 4, lotusCx, wlY + 52 * dpr, Math.min(W, H) * 0.34);
         reflGlow.addColorStop(0.0, 'rgba(255, 130, 198, 0.16)');
         reflGlow.addColorStop(0.5, 'rgba(130, 190, 255, 0.08)');
         reflGlow.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
@@ -1735,21 +2045,25 @@
         mainCtx.fillRect(0, wlY, W, H - wlY);
         mainCtx.restore();
 
-        // 7. REAL-TIME RIPPLED MIRROR REFLECTION OF THE 3 LARGE SENTENCES ON THE DARK SEA!
-        drawRippledReflection(textCanvas, wlY, wlY, H, t, 0.48, isPortrait ? 0.62 : 0.82);
+        // 6. FAST PRE-BAKED RIPPLED OCEAN REFLECTION OF THE 3 BOLD ASCII SENTENCES!
+        const sAlphas = [
+          bioEase(clamp((elapsedSim - 2.6) / 2.2, 0, 1)),
+          bioEase(clamp((elapsedSim - 6.0) / 2.2, 0, 1)),
+          bioEase(clamp((elapsedSim - 9.6) / 2.5, 0, 1))
+        ];
+        for (let i = 0; i < 3; i++) {
+          if (sAlphas[i] <= 0.01) continue;
+          const m = sentMeta[i];
+          if (m.w > 0 && m.reflY < H) {
+            drawRippledFromFlipped(sentFlipCanvases[i], m.x, m.reflY, m.w, m.reflH, wlY, H, t, sAlphas[i] * 0.24, 0.52);
+          }
+        }
 
-        // 8. Soft luminous horizon seam & delicate permanent contact ripples around Lotus & stems!
-        const seam = mainCtx.createLinearGradient(0, wlY - 6 * dpr, 0, wlY + 8 * dpr);
-        seam.addColorStop(0.0, 'rgba(130, 206, 255, 0)');
-        seam.addColorStop(0.5, 'rgba(150, 216, 255, 0.24)');
-        seam.addColorStop(1.0, 'rgba(80, 160, 224, 0)');
-        mainCtx.fillStyle = seam;
-        mainCtx.fillRect(0, wlY - 6 * dpr, W, 14 * dpr);
-
+        // 7. Delicate permanent waterline contact ripples around Lotus & droplet ripples across dark sea!
         mainCtx.save();
         for (let ring = 0; ring < 3; ring++) {
           const phase = ((t * 0.26 + ring * 0.33) % 1);
-          const rx = (28 + phase * 118) * dpr * (isPortrait ? 0.72 : 1.0);
+          const rx = (28 + phase * 116) * dpr * (isPortrait ? 0.72 : 1.0);
           const ry = rx * 0.22;
           mainCtx.strokeStyle = `rgba(176, 228, 255, ${(1 - phase) * 0.34})`;
           mainCtx.lineWidth = 1.1 * dpr;
@@ -1757,8 +2071,6 @@
           mainCtx.ellipse(lotusCx, wlY + 4 * dpr, rx, ry, 0, 0, Math.PI * 2);
           mainCtx.stroke();
         }
-
-        // Expanding silver-blue droplet ripples across the dark sea!
         for (const rp of ripples) {
           const prog = rp.age / rp.maxAge;
           const easeP = 1 - Math.pow(1 - prog, 2.2);
@@ -1784,50 +2096,69 @@
         }
         mainCtx.restore();
 
-        // 9. Draw glowing 8-flower ASCII garden + velvety multi-pass additive bloom glow!
+        // 8. Draw glowing 8-flower ASCII garden + fast hardware-accelerated additive bloom glow (cropped to sky!)
+        const srcWlBufH = Math.min(bufH, Math.ceil(waterlineFrac * bufH) + CELL_H);
+        const srcWlBlurH = Math.min(blurCanvas.height, Math.ceil(waterlineFrac * blurCanvas.height) + 1);
+        const srcWlHazeH = Math.min(hazeCanvas.height, Math.ceil(waterlineFrac * hazeCanvas.height) + 1);
+        const dstWlH = Math.min(H, wlY + Math.ceil(CELL_H * dpr));
+
         mainCtx.save();
         mainCtx.globalCompositeOperation = 'lighter';
         mainCtx.imageSmoothingEnabled = true;
-        mainCtx.imageSmoothingQuality = 'high';
+        mainCtx.imageSmoothingQuality = 'low';
         mainCtx.globalAlpha = 0.34;
-        mainCtx.drawImage(blurCanvas, 0, 0, W, H);
+        mainCtx.drawImage(blurCanvas, 0, 0, blurCanvas.width, srcWlBlurH, 0, 0, W, dstWlH);
         mainCtx.globalAlpha = 0.18;
-        mainCtx.drawImage(hazeCanvas, 0, 0, W, H);
+        mainCtx.drawImage(hazeCanvas, 0, 0, hazeCanvas.width, srcWlHazeH, 0, 0, W, dstWlH);
         mainCtx.restore();
 
-        mainCtx.drawImage(flowerCanvas, 0, 0, W, H);
+        mainCtx.imageSmoothingEnabled = true;
+        mainCtx.imageSmoothingQuality = 'low';
+        mainCtx.drawImage(flowerCanvas, 0, 0, bufW, srcWlBufH, 0, 0, W, dstWlH);
 
-        // 10. Draw crisp upright 3 large sentences on the right!
-        mainCtx.drawImage(textCanvas, 0, 0, W, H);
-
-        // 11. Delicate falling silver-blue night dew droplets & tiny splash sparks!
+        // 9. Draw the 3 BIG BOLD GLOWING ASCII-TEXTURED SENTENCES centered right above the flowers!
         mainCtx.save();
-        for (const d of droplets) {
-          const x = d.x * W, y = d.y * H, len = d.len * dpr;
-          const dg = mainCtx.createLinearGradient(x, y - len, x, y);
-          dg.addColorStop(0.0, 'rgba(176, 224, 255, 0)');
-          dg.addColorStop(0.65, 'rgba(196, 234, 255, 0.56)');
-          dg.addColorStop(1.0, 'rgba(244, 252, 255, 0.94)');
-          mainCtx.strokeStyle = dg;
-          mainCtx.lineWidth = 1.4 * dpr;
-          mainCtx.lineCap = 'round';
-          mainCtx.beginPath();
-          mainCtx.moveTo(x, y - len);
-          mainCtx.lineTo(x, y);
-          mainCtx.stroke();
-          mainCtx.fillStyle = '#f4fbff';
-          mainCtx.beginPath();
-          mainCtx.arc(x, y, 1.4 * dpr, 0, Math.PI * 2);
-          mainCtx.fill();
-        }
-        for (const sp of splashes) {
-          const a = clamp(sp.life / sp.maxLife, 0, 1);
-          mainCtx.fillStyle = `rgba(218, 244, 255, ${a * 0.92})`;
-          mainCtx.beginPath();
-          mainCtx.arc(sp.x * W, sp.y * H, 1.5 * dpr * a, 0, Math.PI * 2);
-          mainCtx.fill();
+        for (let i = 0; i < 3; i++) {
+          const a = sAlphas[i];
+          if (a <= 0.01) continue;
+          const m = sentMeta[i];
+          if (m.w <= 0) continue;
+          const lift = (1 - a) * 14 * dpr;
+          mainCtx.globalAlpha = a;
+          mainCtx.drawImage(sentCanvases[i], m.x, m.y + lift);
         }
         mainCtx.restore();
+
+        // 10. Delicate falling silver-blue night dew droplets & tiny splash sparks!
+        if (droplets.length > 0 || splashes.length > 0) {
+          mainCtx.save();
+          mainCtx.lineCap = 'round';
+          for (const d of droplets) {
+            const x = d.x * W, y = d.y * H, len = d.len * dpr;
+            const dg = mainCtx.createLinearGradient(x, y - len, x, y);
+            dg.addColorStop(0.0, 'rgba(176, 224, 255, 0)');
+            dg.addColorStop(0.65, 'rgba(196, 234, 255, 0.56)');
+            dg.addColorStop(1.0, 'rgba(244, 252, 255, 0.94)');
+            mainCtx.strokeStyle = dg;
+            mainCtx.lineWidth = 1.4 * dpr;
+            mainCtx.beginPath();
+            mainCtx.moveTo(x, y - len);
+            mainCtx.lineTo(x, y);
+            mainCtx.stroke();
+            mainCtx.fillStyle = '#f4fbff';
+            mainCtx.beginPath();
+            mainCtx.arc(x, y, 1.4 * dpr, 0, Math.PI * 2);
+            mainCtx.fill();
+          }
+          for (const sp of splashes) {
+            const a = clamp(sp.life / sp.maxLife, 0, 1);
+            mainCtx.fillStyle = `rgba(218, 244, 255, ${a * 0.92})`;
+            mainCtx.beginPath();
+            mainCtx.arc(sp.x * W, sp.y * H, 1.5 * dpr * a, 0, Math.PI * 2);
+            mainCtx.fill();
+          }
+          mainCtx.restore();
+        }
 
         updateStageBadge(elapsedSim);
         requestAnimationFrame(renderFrame);
@@ -1841,6 +2172,7 @@
 
       replayBtn.addEventListener('click', () => {
         elapsedSim = 0;
+        forceFlowerUpdate = true;
         if (paused) {
           paused = false;
           playIcon.textContent = '⏸';
