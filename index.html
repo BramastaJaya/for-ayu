@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d3b7d" />
+  <meta name="theme-color" content="#0c5c70" />
   <title>For Ayu ✦ A Blooming Garden</title>
-  <meta name="description" content="A flower blooms upon hearing your voice, a flower blooms upon seeing your smile." />
+  <meta name="description" content="A flower blooms upon hearing your voice. A flower blooms upon seeing your smile." />
   <meta property="og:title" content="For Ayu ✦ A Blooming Garden" />
-  <meta property="og:description" content="A flower blooms upon hearing your voice, a flower blooms upon seeing your smile." />
+  <meta property="og:description" content="A flower blooms upon hearing your voice. A flower blooms upon seeing your smile." />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0d3b7d;
-      color: #f4f9ff;
+      background: #0c5c70;
+      color: #f4fbff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
       user-select: none;
@@ -32,7 +32,7 @@
       width: 100vw;
       height: 100dvh;
       overflow: hidden;
-      background: linear-gradient(180deg, #0d3b7d 0%, #2b7cd3 58%, #154e9e 100%);
+      background: #0c5c70;
     }
 
     #main-canvas {
@@ -43,25 +43,23 @@
     }
     #main-canvas:active { cursor: grabbing; }
 
-    /* Delicate sky-gold progress hairline at top edge */
     .progress-track {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       height: 2px;
-      background: rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.14);
       pointer-events: none;
       z-index: 20;
     }
     #progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, rgba(168, 255, 210, 0.92), rgba(255, 240, 178, 0.98), rgba(255, 174, 222, 0.96));
+      background: linear-gradient(90deg, #98ffca, #fff0a8, #ff96cc);
       transition: opacity 0.9s ease;
     }
 
-    /* Minimal glass top bar */
     .top-bar {
       position: fixed;
       top: max(12px, env(safe-area-inset-top));
@@ -81,14 +79,14 @@
       gap: 7px;
       padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(8, 30, 68, 0.44);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(5, 36, 48, 0.56);
+      border: 1px solid rgba(190, 245, 255, 0.26);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 11px;
       letter-spacing: 0.02em;
-      color: rgba(244, 250, 255, 0.92);
+      color: rgba(242, 252, 255, 0.94);
     }
 
     #stage-dot {
@@ -110,9 +108,9 @@
 
     .ctrl-btn {
       appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(8, 30, 68, 0.46);
-      color: rgba(248, 252, 255, 0.94);
+      border: 1px solid rgba(190, 245, 255, 0.28);
+      background: rgba(5, 36, 48, 0.58);
+      color: rgba(246, 253, 255, 0.95);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-radius: 999px;
@@ -127,17 +125,16 @@
       transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
     }
     .ctrl-btn:hover {
-      background: rgba(255, 255, 255, 0.20);
-      border-color: rgba(255, 255, 255, 0.45);
+      background: rgba(180, 242, 255, 0.22);
+      border-color: rgba(220, 252, 255, 0.52);
     }
     .ctrl-btn:active { transform: scale(0.95); }
     .ctrl-btn[aria-pressed="true"] {
-      background: rgba(255, 232, 168, 0.26);
-      border-color: rgba(255, 240, 186, 0.62);
+      background: rgba(255, 232, 168, 0.28);
+      border-color: rgba(255, 242, 188, 0.65);
       color: #fff8de;
     }
 
-    /* Optional floating flower labels */
     #labels-overlay {
       position: fixed;
       inset: 0;
@@ -154,8 +151,8 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 11px;
       white-space: nowrap;
-      background: rgba(7, 26, 58, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(4, 28, 38, 0.80);
+      border: 1px solid rgba(200, 246, 255, 0.30);
       backdrop-filter: blur(4px);
     }
 
@@ -177,7 +174,7 @@
     <div class="top-bar">
       <div class="stage-pill">
         <span id="stage-dot"></span>
-        <span id="stage-badge">Growing from the water</span>
+        <span id="stage-badge">Growing from the lagoon</span>
       </div>
       <div class="controls">
         <button id="play-btn" class="ctrl-btn" type="button" title="Pause / Resume">
@@ -199,7 +196,7 @@
   <script>
     (() => {
       const mainCanvas = document.getElementById('main-canvas');
-      const mainCtx = mainCanvas.getContext('2d');
+      const mainCtx = mainCanvas.getContext('2d', { alpha: false });
       const stage = document.getElementById('stage');
       const labelsOverlay = document.getElementById('labels-overlay');
       const progressBar = document.getElementById('progress-bar');
@@ -211,21 +208,22 @@
       const replayBtn = document.getElementById('replay-btn');
       const labelsBtn = document.getElementById('labels-btn');
 
-      // Offscreen transparent ASCII flower canvas + soft glow canvas + text canvas + seamless cloud panorama
-      const flowerCanvas = document.createElement('canvas');
-      const flowerCtx = flowerCanvas.getContext('2d');
+      // Unified ASCII world buffer (water + pebbles + caustics + cloud reflections + ripples + shadow + 8 flowers!)
+      const asciiCanvas = document.createElement('canvas');
+      const asciiCtx = asciiCanvas.getContext('2d', { alpha: false });
 
+      // Crisp bloom glow buffer for the 8 flowers
       const hazeCanvas = document.createElement('canvas');
       const hazeCtx = hazeCanvas.getContext('2d');
 
+      // Crisp right-side 3-sentence dedication canvas + mirror flip buffer
       const textCanvas = document.createElement('canvas');
       const textCtx = textCanvas.getContext('2d');
-
-      const cloudCanvas = document.createElement('canvas');
-      const cloudCtx = cloudCanvas.getContext('2d');
+      const flipCanvas = document.createElement('canvas');
+      const flipCtx = flipCanvas.getContext('2d');
 
       const RAMP = " .':+=xo*0O#%@";
-      const GLYPH_CHARS = RAMP + "|-_/\\✦°~";
+      const GLYPH_CHARS = RAMP + "|-_/\\✦°~()";
       const IDX_PIPE   = RAMP.length;
       const IDX_DASH   = RAMP.length + 1;
       const IDX_UNDER  = RAMP.length + 2;
@@ -234,8 +232,9 @@
       const IDX_STAR4  = RAMP.length + 5;
       const IDX_DEG    = RAMP.length + 6;
       const IDX_TILDE  = RAMP.length + 7;
+      const IDX_LPAREN = RAMP.length + 8;
+      const IDX_RPAREN = RAMP.length + 9;
 
-      // Crisp compact cell metrics so BOTH portrait phones and wide laptops have ultra-fine ASCII resolution!
       const CELL_W = 6;
       const CELL_H = 10;
       const TOTAL_DURATION = 18.0;
@@ -244,22 +243,29 @@
       let aspect = 16 / 9;
       let isPortrait = false;
 
-      // Water horizon line (fraction of viewport height) & bouquet anchor
-      let waterlineFrac = 0.62;
-      let waterlinePx = 446;
-      let bouquetCenterXFrac = 0.33; // Left-center so large poetic text owns the right side!
-      let bouquetBaseYFrac = 0.61;   // Plants emerge right out of the water horizon!
-      let sceneScale = 0.72;
+      // Placement of 8-flower garden inside the full-screen turquoise ASCII lagoon
+      let bouquetCenterXFrac = 0.30;
+      let bouquetBaseYFrac = 0.72;
+      let sceneScale = 0.62;
 
-      // ASCII grid buffer dimensions (always matches screen aspect 1:1 with zero stretch!)
-      let cols = 180, rows = 96;
+      let cols = 186, rows = 100;
       let bufW = cols * CELL_W, bufH = rows * CELL_H;
 
       const glyphMasks = new Uint8Array(GLYPH_CHARS.length * CELL_W * CELL_H);
 
+      // Fast 256-entry trig LUT for 60fps ASCII water caustics & clouds
+      const sinLUT = new Float32Array(256);
+      for (let i = 0; i < 256; i++) sinLUT[i] = Math.sin((i / 256) * Math.PI * 2);
+
+      // Pre-baked underwater lagoon pebble & stone bed (crystal-clear Slowpoke lagoon aesthetic!)
+      let bedType;   // 0 = turquoise sand/water, 1 = mossy jade stone, 2 = sunlit river pebble
+      let bedShade;  // 0..1 stone shading
+      let bedDepth;  // 0..1 water depth variation
+
+      // Per-frame flower & ASCII cell grids
       let zBuf, lightGrid, ownerGrid, layerGrid;
       let fgRGrid, fgGGrid, fgBGrid, bgRGrid, bgGGrid, bgBGrid;
-      let flowerImgData, flowerPixels32;
+      let asciiImgData, asciiPixels32;
       let hazeImgData, hazePixels32;
 
       const MAX_NU = 40;
@@ -267,12 +273,12 @@
       const spineY = new Float32Array(MAX_NU);
       const spineTh = new Float32Array(MAX_NU);
 
-      // Animated water droplets, expanding ripple rings, drifting sakura petals & sparkles
+      // Water droplets, expanding ASCII water ripples, drifting sakura petals & splashes
       const droplets = [];
       const ripples = [];
       const sakuraPetals = [];
-      const sparkles = [];
-      let nextDropTimer = 0.4;
+      const splashes = [];
+      let nextDropTimer = 0.45;
 
       // Camera & interaction
       let camCosP = 1, camSinP = 0, camCosY = 1, camSinY = 0;
@@ -285,23 +291,18 @@
       let elapsedSim = 0;
       let totalTime = 0;
       let lastFrameTime = performance.now();
-      let fontsReady = false;
       const waveTable = new Float32Array(256);
 
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => { fontsReady = true; });
-      }
-
-      // Label coordinates relative to flower base (wy = 0 is waterline!)
+      // Label coordinates relative to flower base (wy = 0 is base of stems!)
       const LABEL_DEFS = [
-        { text: 'White-Pink Lily', wx: -0.04, wy: 0.90, wz:  0.04, color: '#fff0f8' },
-        { text: 'Sunflower',       wx: -0.36, wy: 0.80, wz:  0.04, color: '#fff099' },
-        { text: 'Gold-Pink Lily',  wx:  0.36, wy: 0.82, wz:  0.02, color: '#ffe49e' },
-        { text: 'Crimson Rose',    wx: -0.21, wy: 0.58, wz:  0.14, color: '#ffb4c8' },
-        { text: 'Pink-Gold Lily',  wx:  0.22, wy: 0.55, wz:  0.14, color: '#ffb8dc' },
-        { text: 'Tulip',           wx: -0.42, wy: 0.42, wz:  0.15, color: '#ffd0a6' },
-        { text: 'Sacred Lotus',    wx:  0.04, wy: 0.24, wz:  0.24, color: '#ffd4ec' },
-        { text: 'Sakura',          wx:  0.45, wy: 0.45, wz:  0.13, color: '#ffdaf0' }
+        { text: 'White-Pink Lily', wx: -0.04, wy: 0.90, wz:  0.04, color: '#ffffff' },
+        { text: 'Sunflower',       wx: -0.36, wy: 0.80, wz:  0.04, color: '#fff080' },
+        { text: 'Gold-Pink Lily',  wx:  0.36, wy: 0.82, wz:  0.02, color: '#ffe088' },
+        { text: 'Crimson Rose',    wx: -0.21, wy: 0.58, wz:  0.14, color: '#ff96b2' },
+        { text: 'Pink-Gold Lily',  wx:  0.22, wy: 0.55, wz:  0.14, color: '#ff9ed4' },
+        { text: 'Tulip',           wx: -0.42, wy: 0.42, wz:  0.15, color: '#ffbe8a' },
+        { text: 'Sacred Lotus',    wx:  0.04, wy: 0.24, wz:  0.24, color: '#ffc4e6' },
+        { text: 'Sakura',          wx:  0.45, wy: 0.45, wz:  0.13, color: '#ffd0ec' }
       ];
       const labelEls = [];
 
@@ -338,6 +339,10 @@
         if (v < 0.8) return mix3(m, b, (v - 0.5) / 0.3);
         return mix3(b, h, (v - 0.8) / 0.2);
       }
+      function hash1(n) {
+        const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+        return x - Math.floor(x);
+      }
 
       function evalCubic(p0, p1, p2, p3, u) {
         const inv = 1 - u;
@@ -373,9 +378,6 @@
         return [[rx, ry, rz], [ax, ay, az], [fx, fy, fz]];
       }
 
-      // ============================================================
-      // BUILD CRISP GLYPH ATLAS + SEAMLESS SHINKAI CUMULUS CLOUD BAND
-      // ============================================================
       function buildGlyphAtlas() {
         const gCan = document.createElement('canvas');
         gCan.width = CELL_W * GLYPH_CHARS.length;
@@ -401,71 +403,74 @@
         }
       }
 
-      // Seamless painterly clouds tiled horizontally so they drift endlessly without ever popping!
-      function buildCloudPanorama() {
-        const cw = 1600, ch = 420;
-        cloudCanvas.width = cw;
-        cloudCanvas.height = ch;
-        cloudCtx.clearRect(0, 0, cw, ch);
+      // ============================================================
+      // BAKE UNDERWATER LAGOON PEBBLES & MOSSY STONES (REFERENCE PHOTO STYLE!)
+      // ============================================================
+      function bakeLagoonBed() {
+        const total = cols * rows;
+        bedType = new Uint8Array(total);
+        bedShade = new Float32Array(total);
+        bedDepth = new Float32Array(total);
 
-        function paintPuff(cx, cy, rx, ry, topAlpha, warm) {
-          // Wrap around x=0 and x=cw so tiling is 100% seamless
-          for (const ox of [-cw, 0, cw]) {
-            const x = cx + ox;
-            if (x + rx < 0 || x - rx > cw) continue;
-            cloudCtx.save();
-            cloudCtx.translate(x, cy);
-            cloudCtx.scale(1, ry / rx);
-            const g = cloudCtx.createRadialGradient(0, -rx * 0.16, rx * 0.06, 0, 0, rx);
-            if (warm) {
-              g.addColorStop(0.0, `rgba(255, 252, 248, ${topAlpha})`);
-              g.addColorStop(0.45, `rgba(232, 245, 255, ${topAlpha * 0.72})`);
-              g.addColorStop(0.76, `rgba(148, 198, 245, ${topAlpha * 0.34})`);
-              g.addColorStop(1.0, 'rgba(110, 170, 232, 0)');
-            } else {
-              g.addColorStop(0.0, `rgba(240, 248, 255, ${topAlpha})`);
-              g.addColorStop(0.50, `rgba(192, 224, 252, ${topAlpha * 0.62})`);
-              g.addColorStop(1.0, 'rgba(100, 165, 230, 0)');
-            }
-            cloudCtx.fillStyle = g;
-            cloudCtx.beginPath();
-            cloudCtx.arc(0, 0, rx, 0, Math.PI * 2);
-            cloudCtx.fill();
-            cloudCtx.restore();
+        // Smooth organic turquoise depth variation across the lagoon floor
+        for (let r = 0; r < rows; r++) {
+          const v = r / rows;
+          const rowOff = r * cols;
+          for (let c = 0; c < cols; c++) {
+            const u = c / cols;
+            // Deeper emerald-teal near top & far edges; brighter sunlit crystal aqua in the center-lower lagoon!
+            const d1 = 0.5 + 0.5 * Math.sin(u * 4.5 + Math.cos(v * 3.8));
+            const d2 = 0.5 + 0.5 * Math.cos(u * 8.2 - v * 6.4);
+            const edgeDark = smoothstep(0.18, 0.85, Math.hypot((u - 0.52) * 1.1, (v - 0.58) * 1.2));
+            bedDepth[rowOff + c] = clamp(0.24 + 0.36 * d1 + 0.14 * d2 + 0.28 * edgeDark - 0.18 * v, 0.08, 0.96);
           }
         }
 
-        // Layered billowing cumulus clusters across the sky
-        const banks = [
-          { x: 180,  y: 255, s: 1.15 },
-          { x: 520,  y: 210, s: 1.32 },
-          { x: 890,  y: 268, s: 1.05 },
-          { x: 1210, y: 195, s: 1.40 },
-          { x: 1490, y: 250, s: 1.10 }
-        ];
-        // Soft distant haze wisps first
-        for (let i = 0; i < 16; i++) {
-          const x = (i * 107 + 45) % cw;
-          const y = 95 + (i * 53) % 210;
-          paintPuff(x, y, 110 + (i % 4) * 38, 34 + (i % 3) * 14, 0.22, false);
+        // Scatter ~68 smooth submerged river pebbles & mossy teal-jade stones (denser near upper/lower banks like reference photo!)
+        const pebbles = [];
+        for (let i = 0; i < 72; i++) {
+          const px = hash1(i * 1.7 + 3.1);
+          const py = hash1(i * 2.9 + 7.4);
+          // Favor natural stone clusters along banks & scattered softly through the clear lagoon
+          const isLarge = i < 14;
+          const rx = (isLarge ? (0.028 + hash1(i + 41) * 0.032) : (0.011 + hash1(i + 19) * 0.018)) * (isPortrait ? 1.25 : 0.85);
+          const ry = rx * (0.55 + hash1(i + 83) * 0.45) * aspect;
+          const rot = hash1(i + 105) * Math.PI;
+          const isSunlitStone = (i % 5 === 0); // smooth pale-sage sunlit stones like the ones near Slowpoke!
+          pebbles.push({ px, py, rx, ry, rot, type: isSunlitStone ? 2 : 1 });
         }
-        // Iconic luminous Shinkai cumulus banks (cool azure underside + bright sunlit tops)
-        for (const b of banks) {
-          // Soft azure-blue belly shadow
-          paintPuff(b.x, b.y + 24 * b.s, 140 * b.s, 44 * b.s, 0.28, false);
-          // Main billowy white puffs
-          paintPuff(b.x - 74 * b.s, b.y + 6 * b.s, 72 * b.s, 46 * b.s, 0.56, true);
-          paintPuff(b.x - 24 * b.s, b.y - 22 * b.s, 84 * b.s, 62 * b.s, 0.68, true);
-          paintPuff(b.x + 34 * b.s, b.y - 12 * b.s, 78 * b.s, 54 * b.s, 0.64, true);
-          paintPuff(b.x + 86 * b.s, b.y + 10 * b.s, 64 * b.s, 40 * b.s, 0.50, true);
-          // Bright sunlit crown highlights
-          paintPuff(b.x - 18 * b.s, b.y - 36 * b.s, 52 * b.s, 36 * b.s, 0.52, true);
-          paintPuff(b.x + 30 * b.s, b.y - 24 * b.s, 46 * b.s, 30 * b.s, 0.44, true);
+
+        for (const pb of pebbles) {
+          const ca = Math.cos(pb.rot), sa = Math.sin(pb.rot);
+          const boundX = Math.max(pb.rx, pb.ry) * 1.3;
+          const minC = Math.max(0, Math.floor((pb.px - boundX) * cols));
+          const maxC = Math.min(cols - 1, Math.ceil((pb.px + boundX) * cols));
+          const minR = Math.max(0, Math.floor((pb.py - boundX * aspect) * rows));
+          const maxR = Math.min(rows - 1, Math.ceil((pb.py + boundX * aspect) * rows));
+
+          for (let r = minR; r <= maxR; r++) {
+            const dy = (r + 0.5) / rows - pb.py;
+            const rowOff = r * cols;
+            for (let c = minC; c <= maxC; c++) {
+              const dx = (c + 0.5) / cols - pb.px;
+              const lx = (dx * ca + dy * sa) / pb.rx;
+              const ly = (-dx * sa + dy * ca) / pb.ry;
+              const d2 = lx * lx + ly * ly;
+              if (d2 > 1.0) continue;
+              const dome = Math.sqrt(Math.max(0, 1 - d2));
+              // Directional sunlight from upper-left across each submerged pebble
+              const sun = clamp(0.48 - 0.42 * lx - 0.44 * ly, 0.08, 1.0);
+              const sh = clamp(0.24 + 0.56 * dome * sun, 0.14, 0.96);
+              const gi = rowOff + c;
+              bedType[gi] = pb.type;
+              bedShade[gi] = sh;
+            }
+          }
         }
       }
 
       // ============================================================
-      // RESPONSIVE HIGH-RES SETUP (IDENTICAL CRISP DETAIL ON PHONE & LAPTOP!)
+      // RESPONSIVE HIGH-RES SETUP (IDENTICAL FINE ASCII ON PHONE & LAPTOP!)
       // ============================================================
       function setupDimensions() {
         const rect = stage.getBoundingClientRect();
@@ -480,33 +485,28 @@
         textCanvas.width = mainCanvas.width;
         textCanvas.height = mainCanvas.height;
 
-        // Waterline & side-by-side layout:
-        // Landscape: bouquet on left (30%), large poetic text on right (54%–94%), both resting right above waterline!
-        // Portrait phone: waterline at 66% so upper-right large poem sits completely above the 8 blooms with zero overlap and full reflections below!
-        waterlineFrac = isPortrait ? 0.66 : 0.62;
-        waterlinePx = cssH * waterlineFrac;
-        bouquetCenterXFrac = isPortrait ? 0.48 : 0.30;
-        bouquetBaseYFrac = waterlineFrac;
+        // Desktop: bouquet at 27% so a generous crystal lagoon channel separates flowers and the 3 large sentences on the right!
+        // Portrait phone: bouquet at 44% (zero left clipping for Tulip!) lower in the lagoon so the 3 sentences + reflection sit cleanly above!
+        bouquetCenterXFrac = isPortrait ? 0.44 : 0.27;
+        bouquetBaseYFrac   = isPortrait ? 0.78 : 0.73;
 
-        // Fit full 8-flower height cleanly with generous margins on both desktop and phone
         sceneScale = isPortrait
-          ? Math.min(0.36, (aspect * 0.68) / 0.96)
-          : Math.min(0.55, (aspect * 0.50) / 1.08);
+          ? Math.min(0.36, (aspect * 0.68) / 0.94)
+          : Math.min(0.62, (aspect * 0.50) / 1.06);
 
-        // CRITICAL FIX FOR PHONE RESOLUTION:
-        // Keep high horizontal ASCII density on portrait phones (cols = 148) AND exact 1:1 aspect ratio!
+        // Keep fine, uniform ASCII texture across BOTH phones and laptops (1:1 aspect ratio)
         if (isPortrait) {
-          cols = 148;
-          rows = Math.max(135, Math.round((cols * CELL_W) / (aspect * CELL_H)));
+          cols = 136;
+          rows = Math.max(124, Math.round((cols * CELL_W) / (aspect * CELL_H)));
         } else {
-          rows = 104;
-          cols = Math.max(164, Math.min(248, Math.round((rows * CELL_H * aspect) / CELL_W)));
+          rows = 100;
+          cols = Math.max(164, Math.min(238, Math.round((rows * CELL_H * aspect) / CELL_W)));
         }
         bufW = cols * CELL_W;
         bufH = rows * CELL_H;
 
-        flowerCanvas.width = bufW;
-        flowerCanvas.height = bufH;
+        asciiCanvas.width = bufW;
+        asciiCanvas.height = bufH;
 
         const total = cols * rows;
         zBuf = new Float32Array(total);
@@ -516,29 +516,31 @@
         fgRGrid = new Uint8Array(total); fgGGrid = new Uint8Array(total); fgBGrid = new Uint8Array(total);
         bgRGrid = new Uint8Array(total); bgGGrid = new Uint8Array(total); bgBGrid = new Uint8Array(total);
 
-        flowerImgData = flowerCtx.createImageData(bufW, bufH);
-        flowerPixels32 = new Uint32Array(flowerImgData.data.buffer);
+        asciiImgData = asciiCtx.createImageData(bufW, bufH);
+        asciiPixels32 = new Uint32Array(asciiImgData.data.buffer);
 
         hazeCanvas.width = cols;
         hazeCanvas.height = rows;
         hazeImgData = hazeCtx.createImageData(cols, rows);
         hazePixels32 = new Uint32Array(hazeImgData.data.buffer);
 
-        // Seed gentle drifting sakura petals
+        bakeLagoonBed();
+
+        // Seed drifting Sakura petals
         sakuraPetals.length = 0;
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < 11; i++) {
           sakuraPetals.push({
-            x: bouquetCenterXFrac + 0.06 + Math.random() * 0.20,
-            y: waterlineFrac - 0.16 - Math.random() * 0.22,
+            x: bouquetCenterXFrac + 0.08 + Math.random() * 0.22,
+            y: bouquetBaseYFrac - 0.16 - Math.random() * 0.26,
             vx: -(0.012 + Math.random() * 0.016),
-            vy: 0.014 + Math.random() * 0.018,
+            vy: 0.015 + Math.random() * 0.018,
             phase: Math.random() * Math.PI * 2
           });
         }
       }
 
       // ============================================================
-      // 3D PROJECTION & BOTANICAL RENDERERS (wy = 0 IS EXACT WATERLINE!)
+      // 3D PROJECTION & HIGH-CONTRAST BOTANICAL GARDEN
       // ============================================================
       function projectPoint(wx, wy, wz) {
         const wyShift = wy - camOffsetY;
@@ -547,9 +549,7 @@
         const cy = wyShift * camCosP - rz0 * camSinP;
         const cz = wyShift * camSinP + rz0 * camCosP;
         const persp = 2.85 / (2.85 - cz);
-        const sx = rx * persp;
-        const sy = bouquetBaseYFrac - cy * persp;
-        return [bouquetCenterXFrac + sx / aspect, sy, cz];
+        return [bouquetCenterXFrac + (rx * persp) / aspect, bouquetBaseYFrac - cy * persp, cz];
       }
 
       function splat3D(wx, wy, wz, fgR, fgG, fgB, bgR, bgG, bgB, L, own, lay) {
@@ -561,9 +561,6 @@
         const persp = 2.85 / (2.85 - cz);
         const uScreen = bouquetCenterXFrac + (rx * persp) / aspect;
         const vScreen = bouquetBaseYFrac - cy * persp;
-
-        // Clip strictly at waterline so submerged roots stay cleanly inside the water reflection!
-        if (vScreen > waterlineFrac + 0.015) return;
 
         const c = Math.round(uScreen * cols);
         const r = Math.round(vScreen * rows);
@@ -607,15 +604,16 @@
             const nzY = -nxW * camSinY + nzW * camCosY;
             const nyV = nyW * camCosP - nzY * camSinP;
             const nzV = nyW * camSinP + nzY * camCosP;
-            const L = clamp(0.28 + 0.60 * Math.max(0, nxV * KEY_X + nyV * KEY_Y + nzV * KEY_Z) + glow * 0.35, 0.18, 1.0);
+            const L = clamp(0.28 + 0.62 * Math.max(0, nxV * KEY_X + nyV * KEY_Y + nzV * KEY_Z) + glow * 0.35, 0.18, 1.0);
             let fg = mix3(deep, bright, L);
-            if (glow > 0.05) fg = mix3(fg, [232, 255, 208], glow * 0.72);
-            const bg = mix3([8, 32, 46], deep, 0.72);
+            if (glow > 0.05) fg = mix3(fg, [238, 255, 206], glow * 0.72);
+            // Deep rich forest-shadow backing so stems pop sharply against bright turquoise water!
+            const bg = mix3([4, 24, 16], deep, 0.55);
             splat3D(pos[0] + nxW * rad, pos[1] + nyW * rad, pos[2] + nzW * rad, fg[0], fg[1], fg[2], bg[0], bg[1], bg[2], L, own, 1);
           }
         }
         if (growProg > 0.03 && growProg < 0.96) {
-          splat3D(tip[0], tip[1] + 0.008 * sceneScale, tip[2], 246, 255, 224, 30, 96, 62, 1.0, own, 4);
+          splat3D(tip[0], tip[1] + 0.008 * sceneScale, tip[2], 248, 255, 224, 16, 62, 32, 1.0, own, 4);
         }
         return { tip, tang: evalCubicTangent(p0, p1, p2, p3, g) };
       }
@@ -647,10 +645,10 @@
             const wx = pos[0] + R[0] * lat + F[0] * cup;
             const wy = pos[1] + R[1] * lat + F[1] * cup;
             const wz = pos[2] + R[2] * lat + F[2] * cup;
-            const midrib = Math.exp(-Math.pow(av / 0.14, 2)) * 0.24;
-            const L = clamp(0.24 + 0.58 * (1.0 - 0.30 * u) * (1.0 - 0.30 * av) + midrib, 0.16, 0.94);
-            const fg = ramp4([14, 62, 28], [40, 148, 62], [128, 232, 142], [220, 255, 218], L);
-            const bg = mix3([8, 34, 48], [16, 68, 32], 0.78);
+            const midrib = Math.exp(-Math.pow(av / 0.14, 2)) * 0.26;
+            const L = clamp(0.24 + 0.58 * (1.0 - 0.30 * u) * (1.0 - 0.30 * av) + midrib, 0.16, 0.95);
+            const fg = ramp4([18, 72, 24], [52, 168, 56], [148, 242, 128], [230, 255, 208], L);
+            const bg = [6, 32, 16];
             splat3D(wx, wy, wz, fg[0], fg[1], fg[2], bg[0], bg[1], bg[2], L, pid, 1);
           }
         }
@@ -736,10 +734,10 @@
 
             const key = Math.max(0, nxV * KEY_X + nyV * KEY_Y + nzV * KEY_Z);
             const midrib = Math.exp(-Math.pow(av / 0.12, 2)) * (1.0 - 0.25 * u);
-            const rim = smoothstep(0.68, 1.0, av) * 0.20 + smoothstep(0.76, 1.0, u) * 0.15;
-            const ao = mix(0.44 + 0.56 * smoothstep(0.0, 0.45, u), 0.62 + 0.38 * smoothstep(0.0, 0.35, u), e);
+            const rim = smoothstep(0.68, 1.0, av) * 0.22 + smoothstep(0.76, 1.0, u) * 0.16;
+            const ao = mix(0.46 + 0.54 * smoothstep(0.0, 0.45, u), 0.64 + 0.36 * smoothstep(0.0, 0.35, u), e);
             const shimmer = waveTable[((i * 3 + j * 5 + pid * 11) & 255)];
-            const L = clamp((((0.18 + 0.74 * key) * (isIn ? 1.0 : 0.76) * ao) + midrib * 0.14 + rim + smoothstep(0.68, 1.0, av) * sheen) * shimmer, 0.10, 1.0);
+            const L = clamp((((0.20 + 0.74 * key) * (isIn ? 1.0 : 0.78) * ao) + midrib * 0.14 + rim + smoothstep(0.68, 1.0, av) * sheen) * shimmer, 0.12, 1.0);
 
             const [fg, bg] = palFn(u, av, L, midrib, isIn, sheen);
             splat3D(wx, wy, wz, fg[0], fg[1], fg[2], bg[0], bg[1], bg[2], L, pid, 2);
@@ -747,95 +745,99 @@
         }
       }
 
-      // Rich high-contrast botanical palettes tuned to POP luminously over full cerulean blue sky!
+      // ULTRA-VIVID, HIGH-CONTRAST BOTANICAL PALETTES!
+      // Rich dark jewel petal backing (deep plum/burgundy/amber-brown) + blazing saturated ASCII glyphs
+      // so every single flower stands out dramatically over the crystal-clear turquoise lagoon!
       function makeLilyPal(variant) {
         return (u, av, L, midrib, isIn, sheen) => {
-          let d, m, b, h;
+          let d, m, b, h, bg;
           if (!isIn) {
             const cal = 1.0 - smoothstep(0.0, 0.35, u);
-            if (variant === 'wp')      { d = mix3([120,30,78],[38,108,46],cal); m = mix3([232,126,178],[98,186,92],cal); b = [255,216,238]; h = [255,252,255]; }
-            else if (variant === 'py') { d = mix3([118,12,64],[46,112,44],cal); m = mix3([232,44,126],[128,194,72],cal); b = [255,142,196]; h = [255,234,246]; }
-            else                       { d = mix3([132,76,6],[48,114,44],cal);  m = mix3([240,174,22],[134,196,68],cal); b = [255,220,96];  h = [255,248,200]; }
+            if (variant === 'wp')      { d = mix3([136,24,84],[36,112,42],cal); m = mix3([248,118,184],[96,192,86],cal); b = [255,214,238]; h = [255,254,255]; bg = [44,12,34]; }
+            else if (variant === 'py') { d = mix3([134,8,72],[44,116,40],cal);  m = mix3([250,36,132],[126,198,68],cal); b = [255,142,198]; h = [255,236,248]; bg = [48,6,30]; }
+            else                       { d = mix3([146,82,4],[46,118,40],cal);  m = mix3([255,182,14],[136,202,64],cal); b = [255,226,96];  h = [255,250,204]; bg = [52,26,6]; }
           } else {
             if (variant === 'wp') {
-              const pz = clamp(Math.exp(-Math.pow(av/0.40,2))*(1-smoothstep(0.20,0.86,u))*0.96 + (1-smoothstep(0.04,0.44,u))*(1-0.35*av)*0.74 + midrib*0.52, 0, 1);
-              d = mix3([116,96,142],[144,12,74],pz); m = mix3([232,226,246],[255,48,144],pz); b = mix3([252,250,255],[255,136,198],pz); h = mix3([255,255,255],[255,224,242],pz*0.7);
+              const pz = clamp(Math.exp(-Math.pow(av/0.40,2))*(1-smoothstep(0.20,0.86,u))*0.96 + (1-smoothstep(0.04,0.44,u))*(1-0.35*av)*0.76 + midrib*0.52, 0, 1);
+              d = mix3([128,96,148],[162,10,82],pz); m = mix3([244,238,252],[255,44,146],pz); b = mix3([255,253,255],[255,142,202],pz); h = mix3([255,255,255],[255,230,245],pz*0.7);
+              bg = mix3([36,22,48], [62,8,36], pz);
             } else if (variant === 'py') {
-              const yz = clamp((1-smoothstep(0.14,0.54,u))*(1-0.25*av) + midrib*(1-smoothstep(0.18,0.74,u))*0.72, 0, 1);
-              d = mix3([128,8,64],[146,88,6],yz); m = mix3([250,34,126],[255,204,16],yz); b = mix3([255,120,184],[255,242,88],yz); h = mix3([255,220,240],[255,253,204],yz);
+              const yz = clamp((1-smoothstep(0.14,0.54,u))*(1-0.25*av) + midrib*(1-smoothstep(0.18,0.74,u))*0.74, 0, 1);
+              d = mix3([148,6,72],[162,92,4],yz); m = mix3([255,28,128],[255,210,14],yz); b = mix3([255,124,188],[255,246,92],yz); h = mix3([255,226,244],[255,254,210],yz);
+              bg = mix3([56,6,32], [62,36,4], yz);
             } else {
               const pz = clamp(smoothstep(0.42,0.84,u)*0.96 + smoothstep(0.54,0.95,av)*smoothstep(0.18,0.58,u)*0.76, 0, 1);
-              d = mix3([142,84,4],[138,12,70],pz); m = mix3([255,198,12],[255,40,132],pz); b = mix3([255,240,84],[255,128,190],pz); h = mix3([255,252,198],[255,222,238],pz);
+              d = mix3([158,90,4],[154,10,74],pz); m = mix3([255,204,10],[255,36,136],pz); b = mix3([255,244,88],[255,134,194],pz); h = mix3([255,254,206],[255,226,242],pz);
+              bg = mix3([58,34,4], [58,6,34], pz);
             }
           }
           let col = ramp4(d, m, b, h, L);
-          if (sheen > 0.02) col = mix3(col, [255,238,158], clamp(sheen*av*1.6, 0, 0.42));
-          // Deep saturated petal under-sheet so petals stand out boldly against bright blue sky!
-          return [mix3(col, h, 0.14), mix3([12,24,52], d, 0.72)];
+          if (sheen > 0.02) col = mix3(col, [255,242,166], clamp(sheen*av*1.5, 0, 0.42));
+          return [mix3(col, h, 0.14), bg];
         };
       }
       const LILY_PALS = { wp: makeLilyPal('wp'), py: makeLilyPal('py'), yp: makeLilyPal('yp') };
 
       const SEPAL_PAL = (u, av, L) => {
-        const c = ramp4([16,64,26],[44,148,60],[126,228,136],[214,254,212], L);
-        return [c, mix3([8,34,48],[16,68,28], 0.76)];
+        const c = ramp4([16,74,24],[46,162,56],[138,240,132],[222,255,214], L);
+        return [c, [6, 32, 14]];
       };
       const ROSE_PAL = (u, av, L, m, isIn, sheen) => {
         const lip = smoothstep(0.66, 1.0, u);
         let d, mn, b, h;
-        if (!isIn) { d = [74,4,22]; mn = [196,16,54]; b = [248,84,120]; h = [255,208,220]; }
-        else       { d = mix3([72,3,18],[122,12,44],lip); mn = mix3([224,14,54],[252,66,110],lip); b = mix3([255,92,130],[255,168,188],lip); h = [255,240,244]; }
+        if (!isIn) { d = [94,4,26]; mn = [226,16,58]; b = [255,92,130]; h = [255,218,228]; }
+        else       { d = mix3([92,2,20],[146,10,48],lip); mn = mix3([248,14,58],[255,70,118],lip); b = mix3([255,98,136],[255,176,196],lip); h = [255,244,248]; }
         let col = ramp4(d, mn, b, h, L);
-        if (sheen > 0.02) col = mix3(col, [255,228,166], clamp(sheen*av*1.5, 0, 0.42));
-        return [mix3(col, h, 0.12), mix3([14,20,46], d, 0.78)];
+        if (sheen > 0.02) col = mix3(col, [255,232,172], clamp(sheen*av*1.4, 0, 0.40));
+        return [mix3(col, h, 0.12), [48, 4, 16]];
       };
       const LOTUS_PAL = (u, av, L, m, isIn, sheen) => {
         const tip = smoothstep(0.36, 0.88, u), hrt = 1.0 - smoothstep(0.0, 0.28, u);
         let d, mn, b, h;
         if (!isIn) {
           const g = 1.0 - smoothstep(0.0, 0.26, u);
-          d = mix3(mix3([104,54,98],[144,14,82],tip),[46,108,54],g);
-          mn = mix3(mix3([232,194,232],[250,48,142],tip),[110,190,94],g);
-          b = [255,204,232]; h = [255,248,254];
+          d = mix3(mix3([124,52,108],[164,12,88],tip),[42,116,48],g);
+          mn = mix3(mix3([244,196,240],[255,48,148],tip),[106,196,88],g);
+          b = [255,212,238]; h = [255,250,255];
         } else {
-          d = mix3(mix3([118,96,136],[152,14,84],tip),[156,98,10],hrt);
-          mn = mix3(mix3([246,236,252],[255,54,148],tip),[255,210,42],hrt);
-          b = mix3(mix3([255,252,255],[255,152,208],tip),[255,244,136],hrt);
-          h = [255,254,248];
+          d = mix3(mix3([134,98,148],[172,12,92],tip),[174,104,8],hrt);
+          mn = mix3(mix3([252,240,255],[255,54,154],tip),[255,216,38],hrt);
+          b = mix3(mix3([255,254,255],[255,158,214],tip),[255,248,140],hrt);
+          h = [255,255,250];
         }
         let col = ramp4(d, mn, b, h, L);
-        if (sheen > 0.02) col = mix3(col, [255,238,156], clamp(sheen*av*1.5, 0, 0.42));
-        return [mix3(col, h, 0.14), mix3([14,24,54], d, 0.72)];
+        if (sheen > 0.02) col = mix3(col, [255,242,162], clamp(sheen*av*1.4, 0, 0.40));
+        return [mix3(col, h, 0.14), mix3([44,14,42], [60,8,38], tip)];
       };
       const SUN_PAL = (u, av, L, m, isIn) => {
         const ob = 1.0 - smoothstep(0.0, 0.45, u);
         let d, mn, b, h;
         if (!isIn) {
           const cal = 1.0 - smoothstep(0.0, 0.40, u);
-          d = mix3([140,82,6],[42,112,38],cal); mn = mix3([234,168,16],[104,188,70],cal); b = [255,220,76]; h = [255,248,192];
+          d = mix3([158,86,4],[38,118,34],cal); mn = mix3([252,174,14],[102,196,64],cal); b = [255,228,76]; h = [255,252,198];
         } else {
-          d = mix3([148,88,4],[148,46,6],ob); mn = mix3([255,206,12],[255,128,14],ob); b = mix3([255,244,84],[255,198,52],ob); h = [255,254,218];
+          d = mix3([166,94,4],[168,48,6],ob); mn = mix3([255,212,10],[255,134,12],ob); b = mix3([255,248,88],[255,204,54],ob); h = [255,255,224];
         }
         const col = ramp4(d, mn, b, h, L);
-        return [mix3(col, h, 0.14), mix3([22,26,44], d, 0.74)];
+        return [mix3(col, h, 0.14), [56, 30, 4]];
       };
       const TULIP_PAL = (u, av, L, m, isIn) => {
         const tg = smoothstep(0.28, 0.88, u);
-        const d = mix3([140,16,42],[160,94,8],tg);
-        const mn = mix3([252,52,88],[255,200,34],tg);
-        const b = mix3([255,138,156],[255,240,110],tg);
-        const h = [255,252,216];
+        const d = mix3([164,14,44],[176,98,6],tg);
+        const mn = mix3([255,48,88],[255,206,30],tg);
+        const b = mix3([255,142,160],[255,244,114],tg);
+        const h = [255,254,222];
         const col = ramp4(d, mn, b, h, L);
-        return [mix3(col, h, isIn ? 0.15 : 0.08), mix3([18,22,48], d, 0.76)];
+        return [mix3(col, h, isIn ? 0.15 : 0.08), [58, 12, 22]];
       };
       const SAKURA_PAL = (u, av, L) => {
         const hrt = 1.0 - smoothstep(0.06, 0.44, u);
-        const d = mix3([134,58,98],[156,12,76],hrt);
-        const mn = mix3([255,172,214],[255,48,134],hrt);
-        const b = mix3([255,224,240],[255,134,190],hrt);
-        const h = [255,252,255];
+        const d = mix3([152,58,108],[178,10,82],hrt);
+        const mn = mix3([255,178,220],[255,46,138],hrt);
+        const b = mix3([255,232,246],[255,140,196],hrt);
+        const h = [255,254,255];
         const col = ramp4(d, mn, b, h, L);
-        return [mix3(col, h, 0.18), mix3([16,28,58], d, 0.68)];
+        return [mix3(col, h, 0.18), [52, 14, 38]];
       };
 
       function drawLilyBasis(origin, basis, sc, variant, budScale, pBloom, pidBase, sway) {
@@ -877,21 +879,19 @@
               const wx = origin[0] + (R[0] * ca + F[0] * sa) * rs + A[0] * ys;
               const wy = origin[1] + (R[1] * ca + F[1] * sa) * rs + A[1] * ys;
               const wz = origin[2] + (R[2] * ca + F[2] * sa) * rs + A[2] * ys;
-              if (s >= 10) splat3D(wx, wy, wz, 255, 222, 76, 108, 66, 12, 0.98, 240, 3);
-              else         splat3D(wx, wy, wz, 242, 255, 214, 34, 72, 34, 0.84, 239, 3);
+              if (s >= 10) splat3D(wx, wy, wz, 255, 224, 72, 92, 52, 6, 0.98, 240, 3);
+              else         splat3D(wx, wy, wz, 246, 255, 218, 24, 58, 24, 0.86, 239, 3);
             }
           }
         }
       }
 
-      // All 8 organic S-curved plants emerging directly UP from the water surface (wy = 0)!
       function renderOrganicGarden(simSec, t) {
         const s = sceneScale;
         const swayBase = Math.sin(t * 0.72) * 0.024;
         const windX = Math.sin(t * 0.52) * 0.014 * s * smoothstep(2.0, 7.0, simSec);
-
-        // Shift all plant Y coordinates so wy = 0 sits cleanly AT the mirror water surface!
         const Y0 = 0.50;
+
         const plants = {
           lilyWp: {
             pts: [[ 0.06*s, (-0.54+Y0)*s, -0.02*s], [-0.18*s, (-0.22+Y0)*s, -0.06*s], [ 0.10*s, ( 0.08+Y0)*s, -0.04*s], [-0.04*s + windX,      ( 0.28+Y0)*s,  0.04*s]],
@@ -952,8 +952,8 @@
           const [p0, p1, p2, p3] = cfg.pts;
           const res = drawClimbingStemCubic(
             p0, p1, p2, p3, st.stemP, cfg.r,
-            isWood ? [78, 44, 42] : [20, 90, 36],
-            isWood ? [174, 120, 102] : [132, 236, 142],
+            isWood ? [88, 44, 38] : [20, 96, 30],
+            isWood ? [186, 126, 102] : [146, 246, 136],
             cfg.id
           );
           for (const lf of cfg.leaves) {
@@ -971,7 +971,6 @@
           tipMap[key] = { tip: res.tip, basis: makeBasis(axis), ...st };
         }
 
-        // Forked Sakura side-twig
         const skCfg = plants.sakura;
         const skP = tipMap.sakura.stemP;
         let twigTip = null;
@@ -980,7 +979,7 @@
           const t1 = [t0[0] + 0.04*s, t0[1] + 0.05*s, t0[2] + 0.02*s];
           const t2 = [t0[0] + 0.08*s, t0[1] + 0.06*s, t0[2] + 0.03*s];
           const t3 = [t0[0] + 0.11*s, t0[1] + 0.11*s, t0[2] + 0.04*s];
-          twigTip = drawClimbingStemCubic(t0, t1, t2, t3, clamp((skP - 0.52) / 0.42, 0, 1), 0.007*s, [78, 44, 42], [174, 120, 102], 209).tip;
+          twigTip = drawClimbingStemCubic(t0, t1, t2, t3, clamp((skP - 0.52) / 0.42, 0, 1), 0.007*s, [88, 44, 38], [186, 126, 102], 209).tip;
         }
 
         drawLilyBasis(tipMap.lilyWp.tip, tipMap.lilyWp.basis, 1.00*s, 'wp', tipMap.lilyWp.budP, tipMap.lilyWp.bloomP, 10, swayBase);
@@ -1023,7 +1022,7 @@
           }
         }
 
-        // Teratai resting right on the water!
+        // Teratai
         {
           const lt = tipMap.lotus;
           if (lt.budP > 0.03) {
@@ -1055,7 +1054,7 @@
                   const wx = lt.tip[0] + (R[0]*Math.cos(a) + F[0]*Math.sin(a))*rr + A[0]*0.044*s*podS;
                   const wy = lt.tip[1] + (R[1]*Math.cos(a) + F[1]*Math.sin(a))*rr + A[1]*0.044*s*podS;
                   const wz = lt.tip[2] + (R[2]*Math.cos(a) + F[2]*Math.sin(a))*rr + A[2]*0.044*s*podS;
-                  splat3D(wx, wy, wz, 255, 228, 82, 92, 54, 12, 0.94, 242, 3);
+                  splat3D(wx, wy, wz, 255, 232, 84, 72, 42, 6, 0.96, 242, 3);
                 }
               }
             }
@@ -1088,11 +1087,11 @@
                 const spT = 0.5 + 0.5 * Math.sin(rn * 22 - a * 8) * Math.cos(rn * 22 + a * 13);
                 const colR = smoothstep(0.75, 0.99, rn);
                 const L = clamp((0.18 + 0.44 * dome + 0.24 * spT) * (0.76 + 0.42 * colR), 0.12, 0.98);
-                const col = ramp4(mix3([36,12,4],[126,56,8],colR), mix3([108,44,12],[236,134,18],colR), mix3([186,96,24],[255,208,52],colR), [255,244,154], L);
+                const col = ramp4(mix3([36,12,4],[136,56,8],colR), mix3([112,44,12],[242,138,16],colR), mix3([192,98,24],[255,212,54],colR), [255,248,160], L);
                 const wx = sn.tip[0] + (R[0]*Math.cos(a) + F[0]*Math.sin(a))*rr + A[0]*0.024*s*dome*be;
                 const wy = sn.tip[1] + (R[1]*Math.cos(a) + F[1]*Math.sin(a))*rr + A[1]*0.024*s*dome*be;
                 const wz = sn.tip[2] + (R[2]*Math.cos(a) + F[2]*Math.sin(a))*rr + A[2]*0.024*s*dome*be;
-                splat3D(wx, wy, wz, col[0], col[1], col[2], 42, 18, 8, L, 245, 3);
+                splat3D(wx, wy, wz, col[0], col[1], col[2], 32, 12, 4, L, 245, 3);
               }
             }
           }
@@ -1127,7 +1126,7 @@
                 const wx = tl.tip[0] + (R[0]*Math.cos(a) + F[0]*Math.sin(a))*0.024*s + A[0]*0.072*s;
                 const wy = tl.tip[1] + (R[1]*Math.cos(a) + F[1]*Math.sin(a))*0.024*s + A[1]*0.072*s;
                 const wz = tl.tip[2] + (R[2]*Math.cos(a) + F[2]*Math.sin(a))*0.024*s + A[2]*0.072*s;
-                splat3D(wx, wy, wz, 255, 228, 94, 110, 70, 10, 0.96, 246, 3);
+                splat3D(wx, wy, wz, 255, 228, 94, 84, 52, 8, 0.96, 246, 3);
               }
             }
           }
@@ -1164,7 +1163,7 @@
                 const wx = pos[0] + (R[0]*Math.cos(a) + F[0]*Math.sin(a))*0.020*s + A[0]*0.022*s;
                 const wy = pos[1] + (R[1]*Math.cos(a) + F[1]*Math.sin(a))*0.020*s + A[1]*0.022*s;
                 const wz = pos[2] + (R[2]*Math.cos(a) + F[2]*Math.sin(a))*0.020*s + A[2]*0.022*s;
-                splat3D(wx, wy, wz, 255, 228, 98, 110, 72, 12, 1.0, 248, 3);
+                splat3D(wx, wy, wz, 255, 228, 98, 84, 52, 8, 1.0, 248, 3);
               }
             }
           });
@@ -1172,224 +1171,194 @@
       }
 
       // ============================================================
-      // WATER DROPLETS & RIPPLE PHYSICS
+      // WATER DROPLETS & ASCII RIPPLE RINGS
       // ============================================================
-      function spawnWaterDroplet(targetXNorm, targetYNorm) {
-        const tx = targetXNorm !== undefined ? targetXNorm : (0.06 + Math.random() * 0.88);
-        const ty = targetYNorm !== undefined ? targetYNorm : (waterlineFrac + 0.04 + Math.random() * (0.94 - waterlineFrac));
+      function spawnWaterDroplet(tx, ty) {
         droplets.push({
-          x: tx,
-          y: -0.03 - Math.random() * 0.10,
-          targetY: ty,
-          vy: 0.58 + Math.random() * 0.26,
-          len: 12 + Math.random() * 10
+          x: tx !== undefined ? tx : (0.06 + Math.random() * 0.88),
+          y: -0.04,
+          targetY: ty !== undefined ? ty : (0.14 + Math.random() * 0.78),
+          vy: 0.56 + Math.random() * 0.24,
+          len: 13 + Math.random() * 9
         });
       }
 
       function spawnRipple(xNorm, yNorm, strength = 1.0) {
-        if (ripples.length > 22) ripples.shift();
+        if (ripples.length > 18) ripples.shift();
         ripples.push({
           x: xNorm,
           y: yNorm,
           age: 0,
-          maxAge: 2.8 + Math.random() * 1.1,
-          maxR: (0.065 + Math.random() * 0.045) * strength,
+          maxAge: 2.8 + Math.random() * 0.9,
+          maxR: (0.075 + Math.random() * 0.045) * strength,
           strength
         });
       }
 
-      function updateWaterEffects(dt, simSec) {
-        if (!paused) {
-          nextDropTimer -= dt;
-          if (nextDropTimer <= 0) {
-            spawnWaterDroplet();
-            nextDropTimer = 0.65 + Math.random() * 1.15;
-          }
-
-          for (let i = droplets.length - 1; i >= 0; i--) {
-            const d = droplets[i];
-            d.y += d.vy * dt;
-            if (d.y >= d.targetY) {
-              spawnRipple(d.x, d.targetY, 1.0);
-              // Tiny silver-white water splash droplets popping up!
-              for (let k = 0; k < 4; k++) {
-                sparkles.push({
-                  x: d.x,
-                  y: d.targetY,
-                  vx: (Math.random() - 0.5) * 0.04,
-                  vy: -(0.04 + Math.random() * 0.05),
-                  gravity: 0.18,
-                  life: 0.45 + Math.random() * 0.2,
-                  maxLife: 0.65,
-                  water: true
-                });
-              }
-              droplets.splice(i, 1);
+      function updateWaterEffects(dt) {
+        if (paused) return;
+        nextDropTimer -= dt;
+        if (nextDropTimer <= 0) {
+          spawnWaterDroplet();
+          nextDropTimer = 0.70 + Math.random() * 1.15;
+        }
+        for (let i = droplets.length - 1; i >= 0; i--) {
+          const d = droplets[i];
+          d.y += d.vy * dt;
+          if (d.y >= d.targetY) {
+            spawnRipple(d.x, d.targetY, 1.0);
+            for (let k = 0; k < 4; k++) {
+              splashes.push({
+                x: d.x, y: d.targetY,
+                vx: (Math.random() - 0.5) * 0.04,
+                vy: -(0.04 + Math.random() * 0.045),
+                life: 0.45 + Math.random() * 0.2,
+                maxLife: 0.65
+              });
             }
+            droplets.splice(i, 1);
           }
-
-          for (let i = ripples.length - 1; i >= 0; i--) {
-            ripples[i].age += dt;
-            if (ripples[i].age >= ripples[i].maxAge) ripples.splice(i, 1);
-          }
-
-          for (let i = sparkles.length - 1; i >= 0; i--) {
-            const sp = sparkles[i];
-            sp.x += sp.vx * dt;
-            sp.y += sp.vy * dt;
-            sp.vy += sp.gravity * dt;
-            sp.life -= dt;
-            if (sp.life <= 0) sparkles.splice(i, 1);
-          }
+        }
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          ripples[i].age += dt;
+          if (ripples[i].age >= ripples[i].maxAge) ripples.splice(i, 1);
+        }
+        for (let i = splashes.length - 1; i >= 0; i--) {
+          const sp = splashes[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vy += 0.17 * dt;
+          sp.life -= dt;
+          if (sp.life <= 0) splashes.splice(i, 1);
         }
       }
 
       // ============================================================
-      // LARGE RIGHT-SIDE POETIC TEXT RENDERED TO TRANSPARENT CANVAS
-      // (SO IT GETS A REAL RIPPLING WATER REFLECTION BELOW!)
+      // LARGE RIGHT-SIDE 3-SENTENCE POEM + WATER REFLECTION!
       // ============================================================
-      function drawRightSideDedication(simSec) {
+      let textReflectBaselineY = 0;
+
+      function drawThreeSentencePoem(simSec) {
         const W = textCanvas.width, H = textCanvas.height;
         textCtx.clearRect(0, 0, W, H);
 
-        const a1 = bioEase(clamp((simSec - 3.2) / 2.4, 0, 1));
-        const a2 = bioEase(clamp((simSec - 6.8) / 2.4, 0, 1));
-        const a3 = bioEase(clamp((simSec - 10.6) / 2.6, 0, 1));
+        const a1 = bioEase(clamp((simSec - 3.0) / 2.2, 0, 1));
+        const a2 = bioEase(clamp((simSec - 6.6) / 2.2, 0, 1));
+        const a3 = bioEase(clamp((simSec - 10.4) / 2.5, 0, 1));
         if (a1 <= 0.005) return;
 
         textCtx.save();
         textCtx.scale(dpr, dpr);
 
-        const rightEdge = cssW * (isPortrait ? 0.93 : 0.94);
-        const maxBlockW = cssW * (isPortrait ? 0.86 : 0.44);
+        // 3 distinct poetic sentences placed cleanly BESIDE the flowers on the right side!
+        const s1 = 'A flower blooms upon hearing your voice.';
+        const s2 = 'A flower blooms upon seeing your smile.';
+        const s3 = 'I love you so much, Ayu, and always have been.';
 
-        // Large, bold-editorial romantic typography!
+        const rightEdge = cssW * (isPortrait ? 0.94 : 0.94);
+        const maxBlockW = cssW * (isPortrait ? 0.84 : 0.42);
+
         const poemSize = isPortrait
-          ? clamp(cssW * 0.062, 21, 29)
-          : clamp(cssW * 0.036, 30, 50);
-        const sigSize = poemSize * 0.84;
+          ? clamp(cssW * 0.056, 19, 24)
+          : clamp(cssW * 0.034, 28, 46);
+        const sigSize = poemSize * 0.90;
         const lineGap = poemSize * 1.22;
+        const paraGap = poemSize * 0.44;
+
+        const poemFont = `italic 600 ${poemSize.toFixed(1)}px "Cormorant Garamond", Georgia, "Times New Roman", serif`;
+        const sigFont  = `700 ${sigSize.toFixed(1)}px "Cormorant Garamond", Georgia, "Times New Roman", serif`;
 
         textCtx.textAlign = 'right';
         textCtx.textBaseline = 'alphabetic';
 
-        function drawWrappedRight(text, x, yStart, maxW, font, fill, shadowCol, alpha, lift) {
-          if (alpha <= 0.01) return yStart;
-          textCtx.save();
-          textCtx.globalAlpha = alpha;
+        function wrapLines(text, font) {
           textCtx.font = font;
           const words = text.split(' ');
-          const lines = [];
+          const out = [];
           let cur = '';
           for (const w of words) {
             const test = cur ? (cur + ' ' + w) : w;
-            if (textCtx.measureText(test).width > maxW && cur) {
-              lines.push(cur);
-              cur = w;
-            } else {
-              cur = test;
-            }
+            if (textCtx.measureText(test).width > maxBlockW && cur) { out.push(cur); cur = w; }
+            else cur = test;
           }
-          if (cur) lines.push(cur);
+          if (cur) out.push(cur);
+          return out;
+        }
 
-          textCtx.shadowColor = shadowCol;
+        const lines1 = wrapLines(s1, poemFont);
+        const lines2 = wrapLines(s2, poemFont);
+        const lines3 = wrapLines(s3, sigFont);
+
+        const totalH = (lines1.length + lines2.length) * lineGap + paraGap * 2 + lines3.length * (sigSize * 1.24) + 18;
+
+        // Position beside the flowers cleanly in the middle-right (desktop) or upper-right above blooms (portrait)
+        const startY = isPortrait
+          ? (66 + poemSize)
+          : Math.max(82 + poemSize, cssH * 0.48 - totalH * 0.52 + poemSize * 0.7);
+
+        function paintBlock(lines, y0, font, fill, alpha, stepH) {
+          if (alpha <= 0.01) return y0 + lines.length * stepH;
+          textCtx.save();
+          textCtx.globalAlpha = alpha;
+          textCtx.font = font;
+          // Crisp dark-lagoon outline shadow so white & gold lettering reads with razor contrast over bright turquoise water!
+          textCtx.shadowColor = 'rgba(2, 22, 32, 0.96)';
           textCtx.shadowBlur = 14;
-          textCtx.shadowOffsetY = 2;
+          textCtx.shadowOffsetX = 0;
+          textCtx.shadowOffsetY = 3;
           textCtx.fillStyle = fill;
-
-          let y = yStart;
+          let y = y0;
+          const lift = (1 - alpha) * 12;
           for (const ln of lines) {
-            textCtx.fillText(ln, x, y + (1 - alpha) * lift);
-            y += lineGap;
+            textCtx.fillText(ln, rightEdge, y + lift);
+            y += stepH;
           }
           textCtx.restore();
           return y;
         }
 
-        const poemFont = `italic 600 ${poemSize.toFixed(1)}px "Cormorant Garamond", Georgia, "Times New Roman", serif`;
-        const sigFont  = `600 ${sigSize.toFixed(1)}px "Cormorant Garamond", Georgia, "Times New Roman", serif`;
+        let curY = startY;
+        curY = paintBlock(lines1, curY, poemFont, '#ffffff', a1, lineGap);
+        curY += paraGap * 0.65;
+        curY = paintBlock(lines2, curY, poemFont, '#fff7fc', a2, lineGap);
 
-        function measureLineCount(text, font) {
-          textCtx.font = font;
-          const words = text.split(' ');
-          let count = 1, cur = '';
-          for (const w of words) {
-            const test = cur ? (cur + ' ' + w) : w;
-            if (textCtx.measureText(test).width > maxW && cur) { count++; cur = w; }
-            else cur = test;
-          }
-          return count;
-        }
-
-        const maxW = maxBlockW;
-        const n1 = measureLineCount('A flower blooms upon hearing your voice,', poemFont);
-        const n2 = measureLineCount('a flower blooms upon seeing your smile.', poemFont);
-        const n3 = measureLineCount('I love you so much, Ayu — and always have been.', sigFont);
-        const dividerGap = isPortrait ? 20 : 28;
-        const totalBlockH = (n1 + n2) * lineGap + dividerGap + n3 * (sigSize * 1.24);
-
-        // Landscape: sits right above waterline so its reflection mirrors seamlessly right below it!
-        // Portrait phone: starts cleanly right below top bar (~68px) so the entire poem finishes ABOVE the tallest Lily!
-        let curY = isPortrait
-          ? (64 + poemSize)
-          : Math.max(66 + poemSize, (waterlinePx - 36) - totalBlockH + poemSize * 0.72);
-
-        curY = drawWrappedRight(
-          'A flower blooms upon hearing your voice,',
-          rightEdge, curY, maxBlockW, poemFont,
-          '#ffffff', 'rgba(5, 22, 62, 0.92)', a1, 12
-        );
-
-        curY = drawWrappedRight(
-          'a flower blooms upon seeing your smile.',
-          rightEdge, curY + 2, maxBlockW, poemFont,
-          '#fff6fb', 'rgba(5, 22, 62, 0.92)', a2, 12
-        );
-
+        // Delicate sunlit gold divider above sentence 3
         if (a3 > 0.01) {
           textCtx.save();
           textCtx.globalAlpha = a3 * 0.95;
-          const divY = curY - lineGap * 0.28;
-          const grad = textCtx.createLinearGradient(rightEdge - 140, divY, rightEdge, divY);
-          grad.addColorStop(0, 'rgba(255, 236, 160, 0)');
-          grad.addColorStop(0.55, 'rgba(255, 240, 174, 0.95)');
-          grad.addColorStop(1, 'rgba(255, 236, 160, 0.30)');
+          const divY = curY - lineGap * 0.22;
+          const grad = textCtx.createLinearGradient(rightEdge - 135, divY, rightEdge, divY);
+          grad.addColorStop(0, 'rgba(255, 240, 168, 0)');
+          grad.addColorStop(0.55, 'rgba(255, 244, 182, 0.96)');
+          grad.addColorStop(1, 'rgba(255, 240, 168, 0.30)');
           textCtx.strokeStyle = grad;
-          textCtx.lineWidth = 1.4;
+          textCtx.lineWidth = 1.5;
           textCtx.beginPath();
-          textCtx.moveTo(rightEdge - 140, divY);
+          textCtx.moveTo(rightEdge - 135, divY);
           textCtx.lineTo(rightEdge - 18, divY);
           textCtx.stroke();
-          textCtx.fillStyle = '#ffe998';
-          textCtx.shadowColor = 'rgba(255, 224, 128, 0.95)';
-          textCtx.shadowBlur = 10;
+          textCtx.fillStyle = '#ffef9e';
+          textCtx.shadowColor = 'rgba(2, 24, 34, 0.95)';
+          textCtx.shadowBlur = 8;
           textCtx.font = '14px serif';
           textCtx.fillText('✦', rightEdge, divY + 4);
           textCtx.restore();
         }
 
-        drawWrappedRight(
-          'I love you so much, Ayu — and always have been.',
-          rightEdge, curY + (isPortrait ? 18 : 26), maxBlockW, sigFont,
-          '#ffeba8', 'rgba(5, 22, 62, 0.95)', a3, 12
-        );
+        curY += paraGap * 0.95;
+        curY = paintBlock(lines3, curY, sigFont, '#ffefaa', a3, sigSize * 1.26);
 
+        textReflectBaselineY = Math.round((curY - sigSize * 0.15) * dpr);
         textCtx.restore();
       }
 
-      // ============================================================
-      // RIPPLING WATER REFLECTION PASS (FOR CLOUDS, FLOWERS & LARGE TEXT!)
-      // ============================================================
-      const flipCanvas = document.createElement('canvas');
-      const flipCtx = flipCanvas.getContext('2d');
+      // Rippled mirrored reflection of the 3 sentences right underneath them in the turquoise water!
+      function drawTextWaterReflection(t) {
+        if (textReflectBaselineY <= 20) return;
+        const dstW = mainCanvas.width, dstH = mainCanvas.height;
+        const maxReflH = Math.min(dstH - textReflectBaselineY - 8, Math.round(textReflectBaselineY * (isPortrait ? 0.30 : 0.54)));
+        if (maxReflH <= 4) return;
 
-      function drawRippledReflection(srcCanvas, srcWaterY, dstWaterY, dstH, t, baseAlpha, scaleY) {
-        const srcW = srcCanvas.width;
-        const dstW = mainCanvas.width;
-        const maxReflH = Math.min(dstH - dstWaterY, Math.round(srcWaterY * scaleY));
-        if (maxReflH <= 2) return;
-
-        // First perform an exact vertical mirror flip onto flipCanvas so every letter & petal is truly upside-down!
         if (flipCanvas.width !== dstW || flipCanvas.height !== maxReflH) {
           flipCanvas.width = dstW;
           flipCanvas.height = maxReflH;
@@ -1398,42 +1367,37 @@
         flipCtx.save();
         flipCtx.translate(0, maxReflH);
         flipCtx.scale(1, -1);
-        const srcH = maxReflH / scaleY;
-        flipCtx.drawImage(srcCanvas, 0, srcWaterY - srcH, srcW, srcH, 0, 0, dstW, maxReflH);
+        const srcH = maxReflH / 0.68;
+        const srcTop = Math.max(0, textReflectBaselineY - srcH);
+        flipCtx.drawImage(textCanvas, 0, srcTop, dstW, textReflectBaselineY - srcTop, 0, 0, dstW, maxReflH);
         flipCtx.restore();
 
-        // Now draw flipCanvas in fine horizontal wave strips with gentle water sway + droplet ripple refraction!
         const sliceH = Math.max(2, Math.round(2 * dpr));
         mainCtx.save();
         for (let dy = 0; dy < maxReflH; dy += sliceH) {
-          const depthNorm = dy / Math.max(1, maxReflH);
-          let waveX = Math.sin(dy * 0.055 / dpr - t * 2.15) * (0.8 + depthNorm * 5.0) * dpr
-                    + Math.sin(dy * 0.13 / dpr + t * 1.45) * (0.35 + depthNorm * 1.9) * dpr;
+          const dn = dy / Math.max(1, maxReflH);
+          let waveX = Math.sin(dy * 0.06 / dpr - t * 2.1) * (1.2 + dn * 6.0) * dpr
+                    + Math.sin(dy * 0.14 / dpr + t * 1.4) * (0.5 + dn * 2.2) * dpr;
 
-          const yNorm = (dstWaterY + dy) / dstH;
+          const yNorm = (textReflectBaselineY + dy) / dstH;
           for (let rI = 0; rI < ripples.length; rI++) {
             const rp = ripples[rI];
             const prog = rp.age / rp.maxAge;
-            const curRy = rp.maxR * prog * 0.28;
+            const curRy = rp.maxR * prog * 0.34;
             const distY = Math.abs(yNorm - rp.y);
-            if (Math.abs(distY - curRy) < 0.018) {
-              waveX += Math.sin((distY - curRy) * 260) * (1 - prog) * 7.5 * dpr;
+            if (Math.abs(distY - curRy) < 0.020) {
+              waveX += Math.sin((distY - curRy) * 240) * (1 - prog) * 8.0 * dpr;
             }
           }
 
-          const alpha = baseAlpha * Math.pow(1 - depthNorm, 0.72);
-          mainCtx.globalAlpha = clamp(alpha, 0, 1);
-          mainCtx.drawImage(
-            flipCanvas,
-            0, dy, dstW, sliceH,
-            waveX, dstWaterY + dy, dstW, sliceH + 0.5
-          );
+          mainCtx.globalAlpha = clamp(0.42 * Math.pow(1 - dn, 0.85), 0, 1);
+          mainCtx.drawImage(flipCanvas, 0, dy, dstW, sliceH, waveX, textReflectBaselineY + dy, dstW, sliceH + 0.5);
         }
         mainCtx.restore();
       }
 
       // ============================================================
-      // MAIN FRAME COMPOSITOR (FULL BLUE SKY + CLOUDS + MIRROR WATER + FLOWERS + TEXT + DROPLETS)
+      // MAIN FRAME COMPOSITOR: 100% UNIFIED ASCII TURQUOISE LAGOON!
       // ============================================================
       function updateStageBadge(simSec) {
         const pct = clamp((simSec / TOTAL_DURATION) * 100, 0, 100);
@@ -1441,7 +1405,7 @@
         progressBar.style.opacity = simSec >= TOTAL_DURATION ? '0.25' : '1';
 
         if (simSec < 3.6) {
-          stageBadge.textContent = 'Growing from the water';
+          stageBadge.textContent = 'Growing from the lagoon';
           stageDot.style.background = '#9ef7be';
           stageDot.style.boxShadow = '0 0 8px #9ef7be';
         } else if (simSec < 6.4) {
@@ -1450,8 +1414,8 @@
           stageDot.style.boxShadow = '0 0 8px #ffe696';
         } else if (simSec < 16.0) {
           stageBadge.textContent = 'Blooming for Ayu';
-          stageDot.style.background = '#ffaad4';
-          stageDot.style.boxShadow = '0 0 8px #ffaad4';
+          stageDot.style.background = '#ff9ed4';
+          stageDot.style.boxShadow = '0 0 8px #ff9ed4';
         } else {
           stageBadge.textContent = 'In full bloom · For Ayu';
           stageDot.style.background = '#ffe696';
@@ -1463,7 +1427,7 @@
           for (const item of labelEls) {
             const [u, v] = projectPoint(item.def.wx * s, item.def.wy * s, item.def.wz * s);
             item.el.style.left = `${clamp(u * 100, 8, 92).toFixed(1)}%`;
-            item.el.style.top = `${clamp(v * 100, 8, waterlineFrac * 100 - 3).toFixed(1)}%`;
+            item.el.style.top = `${clamp(v * 100, 8, 92).toFixed(1)}%`;
           }
         }
       }
@@ -1478,12 +1442,11 @@
         }
         const t = totalTime;
 
-        // Smooth vertical camera follow as stems climb upward out of the water!
         const climbFollow = bioEase(clamp(elapsedSim / 5.8, 0, 1));
         camOffsetY = mix(-0.14 * sceneScale, 0.0, climbFollow);
 
         userYaw += (targetYaw - userYaw) * Math.min(1, dt * 5.0);
-        const autoYaw = Math.sin(t * 0.20) * 0.09 + userYaw;
+        const autoYaw = Math.sin(t * 0.20) * 0.08 + userYaw;
         camCosY = Math.cos(autoYaw);
         camSinY = Math.sin(autoYaw);
 
@@ -1496,9 +1459,9 @@
           waveTable[k] = 0.93 + 0.07 * Math.sin(t * 1.15 + k * 0.073);
         }
 
-        updateWaterEffects(dt, elapsedSim);
+        updateWaterEffects(dt);
 
-        // --- STEP A: RENDER 8-FLOWER 3D ASCII GARDEN ONTO TRANSPARENT flowerCanvas ---
+        // --- STEP 1: RENDER 8 FLOWERS INTO zBuf + layerGrid ---
         zBuf.fill(-1e9);
         lightGrid.fill(0);
         ownerGrid.fill(0);
@@ -1506,17 +1469,17 @@
 
         renderOrganicGarden(elapsedSim, t);
 
-        // Drifting Sakura petals in the sky above waterline
+        // Drifting Sakura petals floating over the lagoon
         if (elapsedSim > 7.5) {
           const driftA = smoothstep(7.5, 11.5, elapsedSim);
           for (const sp of sakuraPetals) {
             if (!paused) {
               sp.x += (sp.vx + Math.sin(t * 1.3 + sp.phase) * 0.008) * dt;
               sp.y += sp.vy * dt;
-              if (sp.y >= waterlineFrac - 0.01 || sp.x < 0.02) {
-                if (sp.y >= waterlineFrac - 0.01) spawnRipple(sp.x, waterlineFrac + 0.02, 0.55);
-                sp.x = bouquetCenterXFrac + 0.08 + Math.random() * 0.20;
-                sp.y = waterlineFrac - 0.22 - Math.random() * 0.20;
+              if (sp.y > 0.94 || sp.x < 0.02) {
+                spawnRipple(clamp(sp.x, 0.06, 0.92), clamp(sp.y, 0.15, 0.90), 0.50);
+                sp.x = bouquetCenterXFrac + 0.08 + Math.random() * 0.22;
+                sp.y = bouquetBaseYFrac - 0.20 - Math.random() * 0.28;
               }
             }
             const c = Math.floor(sp.x * cols);
@@ -1524,64 +1487,217 @@
             if (c >= 1 && c < cols - 1 && r >= 1 && r < rows - 1) {
               const gi = r * cols + c;
               if (layerGrid[gi] === 0) {
-                lightGrid[gi] = 0.88 * driftA;
+                lightGrid[gi] = 0.92 * driftA;
                 layerGrid[gi] = 5;
-                fgRGrid[gi] = 255; fgGGrid[gi] = 216; fgBGrid[gi] = 238;
-                bgRGrid[gi] = 90;  bgGGrid[gi] = 44;  bgBGrid[gi] = 88;
+                fgRGrid[gi] = 255; fgGGrid[gi] = 214; fgBGrid[gi] = 240;
+                bgRGrid[gi] = 74;  bgGGrid[gi] = 22;  bgBGrid[gi] = 58;
               }
             }
           }
         }
 
-        // Rasterize ONLY occupied ASCII flower cells onto TRANSPARENT flowerCanvas!
-        flowerPixels32.fill(0x00000000);
+        // --- STEP 2: UNIFIED ASCII RASTERIZER (CRYSTAL TURQUOISE LAGOON + PEBBLES + CAUSTICS + CLOUDS + SHADOWS + REFLECTIONS + 8 FLOWERS!) ---
         hazePixels32.fill(0x00000000);
         const rampMax = RAMP.length - 1;
+        const baseRow = Math.round(bouquetBaseYFrac * rows);
+        const tCaust1 = (t * 18) | 0;
+        const tCaust2 = (t * 13) | 0;
+        const tCloud  = t * 2.6; // Ultra-slow drifting cloud reflection across the turquoise lagoon!
 
-        for (let r = 1; r < rows - 1; r++) {
+        for (let r = 0; r < rows; r++) {
           const rowOff = r * cols;
           const py0 = r * CELL_H;
-          for (let c = 1; c < cols - 1; c++) {
+          const yNorm = r / rows;
+          const reflDelta = r - baseRow;
+          const srcReflRow = baseRow - Math.round(reflDelta * 1.18);
+
+          for (let c = 0; c < cols; c++) {
             const gi = rowOff + c;
-            const L = lightGrid[gi];
-            if (L <= 0.025) continue;
+            const flLayer = layerGrid[gi];
+            let glyphIdx, fgR, fgG, fgB, bgR, bgG, bgB;
 
-            const layer = layerGrid[gi];
-            let glyphIdx;
-            if (layer === 5) {
-              glyphIdx = ((c + r) & 1) ? IDX_TILDE : 7;
-            } else if (layer === 4) {
-              glyphIdx = L > 0.78 ? IDX_STAR4 : (L > 0.55 ? IDX_DEG : 1);
-            } else {
-              const own = ownerGrid[gi];
-              const isBoundary = (
-                ownerGrid[gi - 1] !== own || ownerGrid[gi + 1] !== own ||
-                ownerGrid[gi - cols] !== own || ownerGrid[gi + cols] !== own
-              );
-              const across = lightGrid[gi + 1] - lightGrid[gi - 1];
-              const down = lightGrid[gi + cols] - lightGrid[gi - cols];
-              const ax = Math.abs(across), ay = Math.abs(down);
-
-              if ((isBoundary && ax + ay > 0.16 && L < 0.86) || (layer === 1 && ax + ay > 0.24)) {
-                if (ax > 1.85 * ay) glyphIdx = IDX_PIPE;
-                else if (ay > 1.85 * ax) glyphIdx = down < 0 ? IDX_UNDER : IDX_DASH;
-                else glyphIdx = (across * down > 0) ? IDX_SLASH : IDX_BSLASH;
+            if (flLayer > 0) {
+              // === FOREGROUND HIGH-CONTRAST 8-FLOWER ASCII ===
+              const L = lightGrid[gi];
+              if (flLayer === 5) {
+                glyphIdx = ((c + r) & 1) ? IDX_TILDE : 7;
+              } else if (flLayer === 4) {
+                glyphIdx = L > 0.78 ? IDX_STAR4 : (L > 0.55 ? IDX_DEG : 1);
               } else {
-                glyphIdx = Math.min(rampMax, Math.max(1, (L * RAMP.length) | 0));
+                const own = ownerGrid[gi];
+                const isBoundary = (c > 0 && c < cols - 1 && r > 0 && r < rows - 1) && (
+                  ownerGrid[gi - 1] !== own || ownerGrid[gi + 1] !== own ||
+                  ownerGrid[gi - cols] !== own || ownerGrid[gi + cols] !== own
+                );
+                const across = (c > 0 && c < cols - 1) ? (lightGrid[gi + 1] - lightGrid[gi - 1]) : 0;
+                const down   = (r > 0 && r < rows - 1) ? (lightGrid[gi + cols] - lightGrid[gi - cols]) : 0;
+                const ax = Math.abs(across), ay = Math.abs(down);
+
+                if ((isBoundary && ax + ay > 0.16 && L < 0.86) || (flLayer === 1 && ax + ay > 0.24)) {
+                  if (ax > 1.85 * ay) glyphIdx = IDX_PIPE;
+                  else if (ay > 1.85 * ax) glyphIdx = down < 0 ? IDX_UNDER : IDX_DASH;
+                  else glyphIdx = (across * down > 0) ? IDX_SLASH : IDX_BSLASH;
+                } else {
+                  glyphIdx = Math.min(rampMax, Math.max(1, (L * RAMP.length) | 0));
+                }
               }
+
+              fgR = fgRGrid[gi]; fgG = fgGGrid[gi]; fgB = fgBGrid[gi];
+              bgR = bgRGrid[gi]; bgG = bgGGrid[gi]; bgB = bgBGrid[gi];
+              const hA = clamp((L * 155) | 0, 0, 175);
+              hazePixels32[gi] = (hA << 24) | (fgB << 16) | (fgG << 8) | fgR;
+            } else {
+              // === UNIFIED ASCII CRYSTAL TURQUOISE LAGOON WATER ===
+              const depth = bedDepth[gi];
+              const pType = bedType[gi];
+
+              // 1. Base crystal turquoise-aqua lagoon colors (matching reference Slowpoke lagoon!)
+              let wBgR = 8  + (1 - depth) * 26;
+              let wBgG = 72 + (1 - depth) * 92;
+              let wBgB = 96 + (1 - depth) * 96;
+
+              let wFgR = 26 + (1 - depth) * 66;
+              let wFgG = 128 + (1 - depth) * 98;
+              let wFgB = 152 + (1 - depth) * 90;
+
+              // 2. Submerged mossy jade stones & pale sunlit pebbles beneath the clear water!
+              if (pType === 1) {
+                const ps = bedShade[gi];
+                wBgR = mix(wBgR, 8  + ps * 26, 0.72);
+                wBgG = mix(wBgG, 54 + ps * 78, 0.72);
+                wBgB = mix(wBgB, 60 + ps * 62, 0.72);
+                wFgR = mix(wFgR, 28 + ps * 56, 0.78);
+                wFgG = mix(wFgG, 108 + ps * 94, 0.78);
+                wFgB = mix(wFgB, 96 + ps * 76, 0.78);
+              } else if (pType === 2) {
+                const ps = bedShade[gi];
+                wBgR = mix(wBgR, 42 + ps * 82, 0.65);
+                wBgG = mix(wBgG, 98 + ps * 96, 0.65);
+                wBgB = mix(wBgB, 94 + ps * 84, 0.65);
+                wFgR = mix(wFgR, 96 + ps * 114, 0.75);
+                wFgG = mix(wFgG, 152 + ps * 88, 0.75);
+                wFgB = mix(wFgB, 144 + ps * 82, 0.75);
+              }
+
+              // 3. Interlocking sunlit water caustics (glowing lacy light ribbons!)
+              const sA = sinLUT[(c * 7 + r * 5 + tCaust1) & 255];
+              const sB = sinLUT[(c * 5 - r * 8 - tCaust2) & 255];
+              const sC = sinLUT[((c * 3 + r * 9) + ((tCaust1 >> 1))) & 255];
+              const causticRaw = Math.abs(sA + sB * 0.85 + sC * 0.45);
+              // Bright thin caustic web lines where wave interference crosses zero!
+              const caustic = causticRaw < 0.34 ? (1.0 - causticRaw / 0.34) : 0;
+
+              if (caustic > 0.04) {
+                const cs = caustic * (0.45 + 0.55 * (1 - depth));
+                wBgR += cs * 38; wBgG += cs * 64; wBgB += cs * 58;
+                wFgR += cs * 126; wFgG += cs * 118; wFgB += cs * 96;
+              }
+
+              // 4. Slow-moving reflected white sky clouds gliding softly across the turquoise water!
+              const cxCloud = c - tCloud;
+              const cl1 = sinLUT[((cxCloud * 1.4 + r * 0.7) | 0) & 255];
+              const cl2 = sinLUT[((cxCloud * 2.6 - r * 1.5 + 60) | 0) & 255];
+              const cl3 = sinLUT[((cxCloud * 0.8 + r * 2.1 + 130) | 0) & 255];
+              const cloudVal = clamp((cl1 * 0.50 + cl2 * 0.32 + cl3 * 0.25) - 0.16, 0, 1);
+              if (cloudVal > 0.02) {
+                const cv = cloudVal * 0.62;
+                wBgR = mix(wBgR, 148, cv * 0.55);
+                wBgG = mix(wBgG, 212, cv * 0.55);
+                wBgB = mix(wBgB, 234, cv * 0.55);
+                wFgR = mix(wFgR, 240, cv * 0.85);
+                wFgG = mix(wFgG, 250, cv * 0.85);
+                wFgB = mix(wFgB, 255, cv * 0.85);
+              }
+
+              // 5. Crisp underwater cast shadow right beneath the 8 flowers (just like Slowpoke's deep shadow!)
+              const shC = c - 3, shR = r - 3;
+              const inShadow = (shC >= 0 && shR >= 0 && layerGrid[shR * cols + shC] > 0 && layerGrid[shR * cols + shC] < 4);
+              if (inShadow) {
+                wBgR *= 0.44; wBgG *= 0.52; wBgB *= 0.58;
+                wFgR *= 0.52; wFgG *= 0.60; wFgB *= 0.66;
+              }
+
+              // 6. Real-time RIPPLED ASCII FLOWER REFLECTION below bouquet base!
+              let isFlowerRefl = false;
+              if (reflDelta > 0 && srcReflRow >= 1 && srcReflRow < baseRow) {
+                const waveShift = Math.round(sinLUT[((reflDelta * 9 - tCaust1 * 2) | 0) & 255] * (1.2 + (reflDelta / rows) * 4.5));
+                const rc = c + waveShift;
+                if (rc >= 1 && rc < cols - 1) {
+                  const sGi = srcReflRow * cols + rc;
+                  if (layerGrid[sGi] > 0 && layerGrid[sGi] < 4) {
+                    const fade = clamp(0.62 * (1 - reflDelta / (rows * 0.36)), 0, 0.62);
+                    if (fade > 0.06) {
+                      isFlowerRefl = true;
+                      wBgR = mix(wBgR, bgRGrid[sGi], fade * 0.55);
+                      wBgG = mix(wBgG, bgGGrid[sGi], fade * 0.55);
+                      wBgB = mix(wBgB, bgBGrid[sGi], fade * 0.55);
+                      wFgR = mix(wFgR, fgRGrid[sGi], fade * 0.92);
+                      wFgG = mix(wFgG, fgGGrid[sGi], fade * 0.92);
+                      wFgB = mix(wFgB, fgBGrid[sGi], fade * 0.92);
+                    }
+                  }
+                }
+              }
+
+              // 7. Expanding ASCII water-droplet ripple rings!
+              let rippleBoost = 0;
+              const xNorm = c / cols;
+              for (let rI = 0; rI < ripples.length; rI++) {
+                const rp = ripples[rI];
+                const prog = rp.age / rp.maxAge;
+                const radX = rp.maxR * (1 - Math.pow(1 - prog, 2.2));
+                const radY = radX * 0.42 * aspect;
+                const dx = (xNorm - rp.x) / Math.max(0.004, radX);
+                const dy = (yNorm - rp.y) / Math.max(0.004, radY);
+                const dist = Math.hypot(dx, dy);
+                const ringBand = Math.abs(dist - 1.0);
+                if (ringBand < 0.14) {
+                  rippleBoost = Math.max(rippleBoost, (1 - ringBand / 0.14) * (1 - prog) * rp.strength);
+                } else if (prog > 0.16 && Math.abs(dist - 0.66) < 0.12) {
+                  rippleBoost = Math.max(rippleBoost, (1 - Math.abs(dist - 0.66) / 0.12) * (1 - prog) * 0.65 * rp.strength);
+                }
+              }
+
+              if (rippleBoost > 0.06) {
+                wFgR = mix(wFgR, 250, rippleBoost * 0.92);
+                wFgG = mix(wFgG, 254, rippleBoost * 0.92);
+                wFgB = mix(wFgB, 255, rippleBoost * 0.92);
+                wBgR = mix(wBgR, 96,  rippleBoost * 0.45);
+                wBgG = mix(wBgG, 198, rippleBoost * 0.45);
+                wBgB = mix(wBgB, 224, rippleBoost * 0.45);
+              }
+
+              // Select unified ASCII texture glyph for lagoon water, pebbles, caustics, clouds & ripples!
+              if (rippleBoost > 0.42) {
+                glyphIdx = IDX_TILDE;
+              } else if (rippleBoost > 0.18) {
+                glyphIdx = IDX_DEG;
+              } else if (isFlowerRefl) {
+                glyphIdx = ((c + r) & 1) ? IDX_TILDE : 5; // '=' / '~' rippled reflection
+              } else if (caustic > 0.56) {
+                glyphIdx = IDX_TILDE;
+              } else if (caustic > 0.25) {
+                glyphIdx = 4; // '+' sparkling light web
+              } else if (pType > 0) {
+                const ps = bedShade[gi];
+                glyphIdx = ps > 0.62 ? 9 : (ps > 0.36 ? 7 : 6); // '0', 'o', 'x' smooth stone texture
+              } else if (cloudVal > 0.28) {
+                glyphIdx = cloudVal > 0.52 ? 3 : 2; // ':' / ''' soft reflected cloud mist
+              } else {
+                // Gentle flowing horizontal ASCII water currents
+                const wFlow = ((c + ((t * 4) | 0)) + r * 3) & 7;
+                glyphIdx = wFlow === 0 ? IDX_TILDE : (wFlow === 3 ? IDX_DASH : (wFlow === 5 ? 1 : 2));
+              }
+
+              fgR = clamp(wFgR | 0, 0, 255); fgG = clamp(wFgG | 0, 0, 255); fgB = clamp(wFgB | 0, 0, 255);
+              bgR = clamp(wBgR | 0, 0, 255); bgG = clamp(wBgG | 0, 0, 255); bgB = clamp(wBgB | 0, 0, 255);
             }
 
-            const fgR = fgRGrid[gi], fgG = fgGGrid[gi], fgB = fgBGrid[gi];
-            const bgR = bgRGrid[gi], bgG = bgGGrid[gi], bgB = bgBGrid[gi];
-            // Soft luminous glow color for haze
-            const hA = clamp((L * 190) | 0, 0, 210);
-            hazePixels32[gi] = (hA << 24) | (fgB << 16) | (fgG << 8) | fgR;
-
+            // Blit crisp monospace glyph into unified ASCII pixel buffer!
             const maskBase = glyphIdx * CELL_W * CELL_H;
             const px0 = c * CELL_W;
-            // Delicate translucent petal tint so ASCII strokes stay crisp & airy over blue sky (never blocky!)
-            const baseBgAlpha = (layer === 4 || layer === 5) ? 0 : (layer === 1 ? 68 : 96);
-            const bgPacked = baseBgAlpha === 0 ? 0 : ((baseBgAlpha << 24) | (bgB << 16) | (bgG << 8) | bgR);
+            const bgPacked = 0xff000000 | (bgB << 16) | (bgG << 8) | bgR;
+            const fgPacked = 0xff000000 | (fgB << 16) | (fgG << 8) | fgR;
 
             for (let gy = 0; gy < CELL_H; gy++) {
               let dstIdx = (py0 + gy) * bufW + px0;
@@ -1589,185 +1705,51 @@
               for (let gx = 0; gx < CELL_W; gx++, dstIdx++, mIdx++) {
                 const a = glyphMasks[mIdx];
                 if (a === 0) {
-                  flowerPixels32[dstIdx] = bgPacked;
-                } else if (a >= 240) {
-                  flowerPixels32[dstIdx] = 0xff000000 | (fgB << 16) | (fgG << 8) | fgR;
+                  asciiPixels32[dstIdx] = bgPacked;
+                } else if (a >= 242) {
+                  asciiPixels32[dstIdx] = fgPacked;
                 } else {
                   const invA = 255 - a;
-                  const outA = Math.min(255, a + ((baseBgAlpha * invA) >> 8));
-                  const rOut = (fgR * a + bgR * invA) >> 8;
-                  const gOut = (fgG * a + bgG * invA) >> 8;
-                  const bOut = (fgB * a + bgB * invA) >> 8;
-                  flowerPixels32[dstIdx] = (outA << 24) | (bOut << 16) | (gOut << 8) | rOut;
+                  asciiPixels32[dstIdx] = 0xff000000 |
+                    (((fgB * a + bgB * invA) >> 8) << 16) |
+                    (((fgG * a + bgG * invA) >> 8) << 8) |
+                    ((fgR * a + bgR * invA) >> 8);
                 }
               }
             }
           }
         }
-        flowerCtx.putImageData(flowerImgData, 0, 0);
+
+        asciiCtx.putImageData(asciiImgData, 0, 0);
         hazeCtx.putImageData(hazeImgData, 0, 0);
 
-        // --- STEP B: DRAW FULL-BLUE SKY + SLOW DRIFTING CLOUDS + MIRROR WATER ON mainCanvas ---
+        // --- STEP 3: COMPOSITE UNIFIED ASCII LAGOON + FLOWER GLOW + 3-SENTENCE POEM & REFLECTION + DROPLETS ---
         const W = mainCanvas.width, H = mainCanvas.height;
-        const wlY = Math.round(H * waterlineFrac);
+        mainCtx.imageSmoothingEnabled = false;
+        mainCtx.drawImage(asciiCanvas, 0, 0, W, H);
 
-        // 1. Full cerulean-azure sky above waterline
-        const skyGrad = mainCtx.createLinearGradient(0, 0, 0, wlY);
-        skyGrad.addColorStop(0.00, '#0a2f6e');
-        skyGrad.addColorStop(0.38, '#195bb4');
-        skyGrad.addColorStop(0.76, '#3d8ee0');
-        skyGrad.addColorStop(1.00, '#7bc0f7');
-        mainCtx.fillStyle = skyGrad;
-        mainCtx.fillRect(0, 0, W, wlY + 2);
-
-        // Soft upper-left morning sunlight radiance in the blue sky
-        const sunGlow = mainCtx.createRadialGradient(W * 0.22, H * 0.14, 10, W * 0.22, H * 0.14, W * 0.55);
-        sunGlow.addColorStop(0.0, 'rgba(214, 240, 255, 0.26)');
-        sunGlow.addColorStop(0.5, 'rgba(130, 200, 255, 0.08)');
-        sunGlow.addColorStop(1.0, 'rgba(130, 200, 255, 0)');
-        mainCtx.fillStyle = sunGlow;
-        mainCtx.fillRect(0, 0, W, wlY);
-
-        // 2. Slow-moving painted clouds across the blue sky (two parallax layers)
-        const cDrawH = wlY * 0.88;
-        const cDrawW = (cloudCanvas.width / cloudCanvas.height) * cDrawH;
-        const scroll1 = (t * 10 * dpr) % cDrawW;
-        const scroll2 = (t * 4.5 * dpr) % cDrawW;
-
-        mainCtx.save();
-        mainCtx.beginPath();
-        mainCtx.rect(0, 0, W, wlY);
-        mainCtx.clip();
-        mainCtx.globalAlpha = 0.55;
-        for (let x = -scroll2; x < W; x += cDrawW) {
-          mainCtx.drawImage(cloudCanvas, x, wlY - cDrawH * 1.06, cDrawW, cDrawH);
-        }
-        mainCtx.globalAlpha = 0.90;
-        for (let x = -scroll1; x < W; x += cDrawW) {
-          mainCtx.drawImage(cloudCanvas, x, wlY - cDrawH * 0.94, cDrawW, cDrawH);
-        }
-        mainCtx.restore();
-
-        // 3. Mirror blue water base below waterline
-        const waterGrad = mainCtx.createLinearGradient(0, wlY, 0, H);
-        waterGrad.addColorStop(0.00, '#62b0f0');
-        waterGrad.addColorStop(0.18, '#2b78cc');
-        waterGrad.addColorStop(0.58, '#134792');
-        waterGrad.addColorStop(1.00, '#072252');
-        mainCtx.fillStyle = waterGrad;
-        mainCtx.fillRect(0, wlY, W, H - wlY);
-
-        // 4. Silky-smooth glassy mirrored cloud reflection inside the blue water (zero stripe banding!)
-        mainCtx.save();
-        mainCtx.beginPath();
-        mainCtx.rect(0, wlY, W, H - wlY);
-        mainCtx.clip();
-        mainCtx.translate(0, wlY * 2);
-        mainCtx.scale(1, -1);
-        const cloudSway = Math.sin(t * 0.85) * 4 * dpr;
-        mainCtx.globalAlpha = 0.24;
-        for (let x = -scroll2; x < W + cDrawW; x += cDrawW) {
-          mainCtx.drawImage(cloudCanvas, x + cloudSway * 0.6, wlY - cDrawH * 1.02, cDrawW, cDrawH);
-        }
-        mainCtx.globalAlpha = 0.42;
-        for (let x = -scroll1; x < W + cDrawW; x += cDrawW) {
-          mainCtx.drawImage(cloudCanvas, x + cloudSway, wlY - cDrawH * 0.90, cDrawW, cDrawH);
-        }
-        mainCtx.restore();
-
-        // Soft deep-blue water tint gradient over reflected clouds so they sink naturally into the pond depth
-        const depthVeil = mainCtx.createLinearGradient(0, wlY, 0, H);
-        depthVeil.addColorStop(0.00, 'rgba(30, 102, 186, 0.08)');
-        depthVeil.addColorStop(0.50, 'rgba(14, 58, 128, 0.26)');
-        depthVeil.addColorStop(1.00, 'rgba(6, 26, 68, 0.54)');
-        mainCtx.fillStyle = depthVeil;
-        mainCtx.fillRect(0, wlY, W, H - wlY);
-
-        // 5. Render large right-side poetic dedication onto transparent textCanvas
-        drawRightSideDedication(elapsedSim);
-
-        // 6. REAL-TIME RIPPLED WATER REFLECTION OF ALL 8 FLOWERS!
-        drawRippledReflection(flowerCanvas, Math.round(bufH * waterlineFrac), wlY, H, t, 0.56, 0.84);
-
-        // 7. REAL-TIME RIPPLED WATER REFLECTION OF THE LARGE RIGHT-SIDE TEXT!
-        drawRippledReflection(textCanvas, wlY, wlY, H, t, 0.48, isPortrait ? 0.64 : 0.84);
-
-        // 8. Delicate sunlit horizon mist & shimmering water surface glints
-        const horizMist = mainCtx.createLinearGradient(0, wlY - 10 * dpr, 0, wlY + 14 * dpr);
-        horizMist.addColorStop(0.0, 'rgba(204, 236, 255, 0)');
-        horizMist.addColorStop(0.48, 'rgba(218, 242, 255, 0.34)');
-        horizMist.addColorStop(1.0, 'rgba(130, 196, 248, 0)');
-        mainCtx.fillStyle = horizMist;
-        mainCtx.fillRect(0, wlY - 10 * dpr, W, 24 * dpr);
-
-        // Gentle permanent waterline contact ripples right beneath the Lotus & emerging stems!
-        mainCtx.save();
-        const lotusCx = W * (bouquetCenterXFrac + (0.02 * sceneScale) / aspect);
-        for (let ring = 0; ring < 3; ring++) {
-          const phase = ((t * 0.28 + ring * 0.33) % 1);
-          const rx = (28 + phase * 115) * dpr * (isPortrait ? 0.72 : 1.0);
-          const ry = rx * 0.22;
-          mainCtx.strokeStyle = `rgba(224, 246, 255, ${(1 - phase) * 0.38})`;
-          mainCtx.lineWidth = 1.2 * dpr;
-          mainCtx.beginPath();
-          mainCtx.ellipse(lotusCx, wlY + 4 * dpr, rx, ry, 0, 0, Math.PI * 2);
-          mainCtx.stroke();
-        }
-        mainCtx.restore();
-
-        // 9. Expanding water-droplet ripple rings across the mirror pond!
-        mainCtx.save();
-        for (const rp of ripples) {
-          const prog = rp.age / rp.maxAge;
-          const easeP = 1 - Math.pow(1 - prog, 2.2);
-          const fade = Math.pow(1 - prog, 1.4) * rp.strength;
-          const cx = rp.x * W, cy = rp.y * H;
-          const depthScale = 0.65 + 0.75 * clamp((rp.y - waterlineFrac) / (1 - waterlineFrac), 0, 1);
-          const rx1 = rp.maxR * Math.min(W, H) * easeP * depthScale;
-          const ry1 = rx1 * 0.24;
-
-          mainCtx.strokeStyle = `rgba(232, 248, 255, ${0.62 * fade})`;
-          mainCtx.lineWidth = (1.4 - 0.6 * prog) * dpr;
-          mainCtx.beginPath();
-          mainCtx.ellipse(cx, cy, rx1, ry1, 0, 0, Math.PI * 2);
-          mainCtx.stroke();
-
-          if (prog > 0.14) {
-            const p2 = (prog - 0.14) / 0.86;
-            const rx2 = rp.maxR * Math.min(W, H) * (1 - Math.pow(1 - p2, 2)) * 0.68 * depthScale;
-            mainCtx.strokeStyle = `rgba(196, 232, 255, ${0.38 * (1 - p2) * rp.strength})`;
-            mainCtx.lineWidth = 1.0 * dpr;
-            mainCtx.beginPath();
-            mainCtx.ellipse(cx, cy, rx2, rx2 * 0.24, 0, 0, Math.PI * 2);
-            mainCtx.stroke();
-          }
-        }
-        mainCtx.restore();
-
-        // 10. Draw crisp upright 8-flower ASCII bouquet + subtle petal bloom glow!
+        // Subtle luminous glow strictly around the 8 high-contrast flowers
         mainCtx.save();
         mainCtx.imageSmoothingEnabled = true;
         mainCtx.imageSmoothingQuality = 'high';
         mainCtx.globalCompositeOperation = 'screen';
-        mainCtx.globalAlpha = 0.34;
+        mainCtx.globalAlpha = 0.28;
         mainCtx.drawImage(hazeCanvas, 0, 0, W, H);
         mainCtx.restore();
 
-        mainCtx.drawImage(flowerCanvas, 0, 0, W, H);
-
-        // 11. Draw crisp upright LARGE right-side dedication text!
+        // Render the 3 large poetic sentences beside the flowers + their rippled water reflection!
+        drawThreeSentencePoem(elapsedSim);
+        drawTextWaterReflection(t);
         mainCtx.drawImage(textCanvas, 0, 0, W, H);
 
-        // 12. Falling translucent silver-blue water droplets & splash sparkles!
+        // Crisp falling silver-aqua water droplets & tiny splashes
         mainCtx.save();
         for (const d of droplets) {
-          const x = d.x * W;
-          const y = d.y * H;
-          const len = d.len * dpr;
+          const x = d.x * W, y = d.y * H, len = d.len * dpr;
           const dg = mainCtx.createLinearGradient(x, y - len, x, y);
-          dg.addColorStop(0.0, 'rgba(220, 244, 255, 0)');
-          dg.addColorStop(0.65, 'rgba(226, 246, 255, 0.58)');
-          dg.addColorStop(1.0, 'rgba(255, 255, 255, 0.96)');
+          dg.addColorStop(0.0, 'rgba(210, 250, 255, 0)');
+          dg.addColorStop(0.65, 'rgba(226, 252, 255, 0.65)');
+          dg.addColorStop(1.0, 'rgba(255, 255, 255, 0.98)');
           mainCtx.strokeStyle = dg;
           mainCtx.lineWidth = 1.6 * dpr;
           mainCtx.lineCap = 'round';
@@ -1775,21 +1757,16 @@
           mainCtx.moveTo(x, y - len);
           mainCtx.lineTo(x, y);
           mainCtx.stroke();
-
-          // Tiny teardrop bead at bottom tip
-          mainCtx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          mainCtx.fillStyle = '#ffffff';
           mainCtx.beginPath();
-          mainCtx.arc(x, y, 1.5 * dpr, 0, Math.PI * 2);
+          mainCtx.arc(x, y, 1.6 * dpr, 0, Math.PI * 2);
           mainCtx.fill();
         }
-
-        for (const sp of sparkles) {
+        for (const sp of splashes) {
           const a = clamp(sp.life / sp.maxLife, 0, 1);
-          mainCtx.fillStyle = sp.water
-            ? `rgba(236, 250, 255, ${a * 0.92})`
-            : `rgba(255, 242, 186, ${a * 0.95})`;
+          mainCtx.fillStyle = `rgba(240, 254, 255, ${a * 0.95})`;
           mainCtx.beginPath();
-          mainCtx.arc(sp.x * W, sp.y * H, (sp.water ? 1.6 : 2.1) * dpr * a, 0, Math.PI * 2);
+          mainCtx.arc(sp.x * W, sp.y * H, 1.7 * dpr * a, 0, Math.PI * 2);
           mainCtx.fill();
         }
         mainCtx.restore();
@@ -1798,7 +1775,6 @@
         requestAnimationFrame(renderFrame);
       }
 
-      // Controls
       playBtn.addEventListener('click', () => {
         paused = !paused;
         playIcon.textContent = paused ? '▶' : '⏸';
@@ -1820,7 +1796,7 @@
         labelsOverlay.style.opacity = showLabels ? '1' : '0';
       });
 
-      // Drag to gently rotate 3D flowers; tap on water for droplet ripple, tap on sky for stardust!
+      // Drag horizontally to gently rotate 3D flowers; tap anywhere on the lagoon to drop a fresh ripple!
       mainCanvas.addEventListener('pointerdown', (e) => {
         dragging = true;
         dragLastX = e.clientX;
@@ -1839,19 +1815,7 @@
           const rect = mainCanvas.getBoundingClientRect();
           const nx = (e.clientX - rect.left) / rect.width;
           const ny = (e.clientY - rect.top) / rect.height;
-          if (ny >= waterlineFrac) {
-            spawnRipple(nx, ny, 1.25);
-          } else {
-            spawnWaterDroplet(nx, waterlineFrac + 0.06 + Math.random() * 0.20);
-            for (let i = 0; i < 10; i++) {
-              const a = Math.random() * Math.PI * 2;
-              sparkles.push({
-                x: nx, y: ny,
-                vx: Math.cos(a) * 0.035, vy: Math.sin(a) * 0.035 - 0.01,
-                gravity: 0.02, life: 0.7 + Math.random() * 0.4, maxLife: 1.1, water: false
-              });
-            }
-          }
+          spawnRipple(nx, ny, 1.25);
         }
         dragging = false;
       });
@@ -1864,12 +1828,11 @@
       });
 
       buildGlyphAtlas();
-      buildCloudPanorama();
       initLabels();
       setupDimensions();
-      // Seed 2 initial subtle water ripples so the mirror pond feels alive immediately
-      spawnRipple(0.28, waterlineFrac + 0.14, 0.9);
-      spawnRipple(0.74, waterlineFrac + 0.18, 0.85);
+      // Initial calm ripples across the crystal lagoon
+      spawnRipple(0.28, 0.78, 0.95);
+      spawnRipple(0.76, 0.68, 0.90);
       requestAnimationFrame(renderFrame);
     })();
   </script>
