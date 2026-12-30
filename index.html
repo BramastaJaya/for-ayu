@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#020611" />
   <title>For Ayu ✦ A Blooming Garden</title>
-  <meta name="description" content="A flower blooms upon hearing your voice. A flower blooms upon seeing your smile." />
+  <meta name="description" content="A flower blooms upon hearing your voice. A flower comes alive upon seeing your smile." />
   <meta property="og:title" content="For Ayu ✦ A Blooming Garden" />
-  <meta property="og:description" content="A flower blooms upon hearing your voice. A flower blooms upon seeing your smile." />
+  <meta property="og:description" content="A flower blooms upon hearing your voice. A flower comes alive upon seeing your smile." />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&family=Playfair+Display:ital,wght@1,700;1,800&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -551,59 +551,71 @@
       }
 
       // ============================================================
-      // PRE-BAKED BIG BOLD GLOWING ASCII-TEXTURED 3 SENTENCES ABOVE FLOWERS!
-      // Crisp bold letterforms filled with genuine glowing ASCII flower texture + soft rim glow!
-      // Baked ONCE on resize -> 0.1ms per frame!
+      // PRE-BAKED ROMANTIC BOLD-ITALIC GRADIENT ASCII-TEXTURED 3 SENTENCES (1 LINE EACH!)
+      // Crisp romantic italic serif filled with genuine glowing ASCII texture & smooth multi-stop gradient!
+      // Baked ONCE on resize & font load -> 0.1ms per frame!
       // ============================================================
       function bakeAsciiPoemCache() {
         const W = mainCanvas.width, H = mainCanvas.height;
         const wlY = Math.round(H * waterlineFrac);
 
-        const specs = isPortrait
-          ? [
-              { lines: ['A flower blooms upon', 'hearing your voice.'],
-                pal: { d: [98, 162, 232], m: [192, 230, 255], b: [242, 250, 255], h: [255, 255, 255], bg: [26, 62, 118], rim: 'rgba(218, 240, 255, 0.72)', glow: 'rgba(130, 200, 255, 0.62)' } },
-              { lines: ['A flower blooms upon', 'seeing your smile.'],
-                pal: { d: [186, 52, 136], m: [255, 128, 204], b: [255, 214, 240], h: [255, 252, 255], bg: [86, 20, 70], rim: 'rgba(255, 198, 232, 0.72)', glow: 'rgba(255, 128, 206, 0.60)' } },
-              { lines: ['I love you so much, Ayu,', 'and always have been.'],
-                pal: { d: [196, 116, 14], m: [255, 202, 54], b: [255, 240, 148], h: [255, 254, 228], bg: [94, 54, 12], rim: 'rgba(255, 236, 162, 0.78)', glow: 'rgba(255, 212, 92, 0.68)' } }
-            ]
-          : [
-              { lines: ['A flower blooms upon hearing your voice.'],
-                pal: { d: [98, 162, 232], m: [192, 230, 255], b: [242, 250, 255], h: [255, 255, 255], bg: [26, 62, 118], rim: 'rgba(218, 240, 255, 0.72)', glow: 'rgba(130, 200, 255, 0.62)' } },
-              { lines: ['A flower blooms upon seeing your smile.'],
-                pal: { d: [186, 52, 136], m: [255, 128, 204], b: [255, 214, 240], h: [255, 252, 255], bg: [86, 20, 70], rim: 'rgba(255, 198, 232, 0.72)', glow: 'rgba(255, 128, 206, 0.60)' } },
-              { lines: ['I love you so much, Ayu, and always have been.'],
-                pal: { d: [196, 116, 14], m: [255, 202, 54], b: [255, 240, 148], h: [255, 254, 228], bg: [94, 54, 12], rim: 'rgba(255, 236, 162, 0.78)', glow: 'rgba(255, 212, 92, 0.68)' } }
-            ];
+        // 1 crisp single line per sentence on BOTH mobile and desktop!
+        const specs = [
+          {
+            text: 'A flower blooms upon hearing your voice.',
+            stops: [[118, 210, 255], [244, 250, 255], [228, 174, 255]],
+            bgStops: [[20, 58, 118], [48, 66, 122], [72, 32, 108]],
+            rimCss: ['#9ee0ff', '#ffffff', '#eebdff'],
+            glow: 'rgba(154, 208, 255, 0.58)'
+          },
+          {
+            text: 'A flower comes alive upon seeing your smile.',
+            stops: [[255, 126, 200], [255, 224, 242], [255, 198, 126]],
+            bgStops: [[94, 20, 74], [98, 42, 82], [96, 56, 24]],
+            rimCss: ['#ff9ed8', '#fff0f8', '#ffd296'],
+            glow: 'rgba(255, 146, 212, 0.58)'
+          },
+          {
+            text: 'I love you so much, Ayu, and always have been.',
+            stops: [[255, 160, 196], [255, 228, 112], [255, 248, 210], [255, 180, 134]],
+            bgStops: [[96, 32, 62], [102, 66, 14], [98, 74, 26], [98, 44, 28]],
+            rimCss: ['#ffb4d2', '#ffe684', '#fff8d8', '#ffc296'],
+            glow: 'rgba(255, 214, 108, 0.64)'
+          }
+        ];
 
-        // Generous proportional sizing (no tiny 26px cap — identical grand look on phone, Android desktop mode, and laptop!)
-        const topSafe = Math.max(54 * dpr, H * (isPortrait ? 0.066 : 0.078));
-        const bottomLimit = H * (isPortrait ? 0.365 : 0.310);
-        const availH = Math.max(80 * dpr, bottomLimit - topSafe);
-        const maxW = W * 0.92;
+        function sampleStops(stops, t) {
+          const n = stops.length - 1;
+          const x = clamp(t, 0, 1) * n;
+          const i = Math.min(n - 1, Math.floor(x));
+          const f = x - i;
+          const a = stops[i], b = stops[i + 1];
+          return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+        }
+
+        // Refined slightly smaller proportions so all 3 lines sit gracefully in 1 line each above the flowers!
+        const topSafe = Math.max(54 * dpr, H * (isPortrait ? 0.088 : 0.082));
+        const bottomLimit = H * (isPortrait ? 0.345 : 0.295);
+        const availH = Math.max(70 * dpr, bottomLimit - topSafe);
+        const maxW = W * (isPortrait ? 0.92 : 0.84);
 
         const mCan = document.createElement('canvas');
         const mCtx = mCan.getContext('2d');
 
-        // Heavy bold display sans/serif stack with thick open strokes so ASCII texture shines vividly inside each letter!
-        const FONT_FAM = '"Arial Black", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
+        // Aesthetic romantic editorial serif bold-italic stack
+        const FONT_FAM = '"Playfair Display", "Cormorant Garamond", Georgia, "Palatino Linotype", "Book Antiqua", serif';
 
-        let fontPx = isPortrait ? (W * 0.076) : (W * 0.036);
-        const lineFactor = 1.16;
-        const gapFactor = isPortrait ? 0.34 : 0.30;
-        const totalLines = specs.reduce((a, sp) => a + sp.lines.length, 0);
+        let fontPx = isPortrait ? (W * 0.056) : (W * 0.0285);
+        const lineStepFactor = isPortrait ? 1.52 : 1.44;
 
-        for (let iter = 0; iter < 14; iter++) {
-          mCtx.font = `900 ${fontPx.toFixed(1)}px ${FONT_FAM}`;
+        for (let iter = 0; iter < 16; iter++) {
+          mCtx.font = `italic 800 ${fontPx.toFixed(1)}px ${FONT_FAM}`;
           let widest = 0;
           for (const sp of specs) {
-            for (const ln of sp.lines) {
-              const mw = mCtx.measureText(ln).width;
-              if (mw > widest) widest = mw;
-            }
+            const mw = mCtx.measureText(sp.text).width;
+            if (mw > widest) widest = mw;
           }
-          const estH = totalLines * fontPx * lineFactor + 2 * fontPx * gapFactor + fontPx * 0.35;
+          const estH = 3 * fontPx * lineStepFactor;
           const sW = widest > maxW ? (maxW / widest) : 1;
           const sH = estH > availH ? (availH / estH) : 1;
           const scale = Math.min(sW, sH);
@@ -611,9 +623,9 @@
           fontPx *= scale * 0.98;
         }
 
-        // Build ultra-crisp micro-ASCII glyph atlas matching the flowers' exact character ramp!
-        const tCellW = clamp(Math.round(fontPx * 0.115), 4, 8);
-        const tCellH = Math.max(6, Math.round(tCellW * 1.45));
+        // Fine micro-ASCII glyph atlas scaled cleanly for romantic italic serif strokes!
+        const tCellW = clamp(Math.round(fontPx * 0.115), 3, 6);
+        const tCellH = Math.max(5, Math.round(tCellW * 1.40));
         const tChars = ".:+=xo*0O#%@";
         const tAtlas = new Uint8Array(tChars.length * tCellW * tCellH);
         {
@@ -624,7 +636,7 @@
           aCtx.fillStyle = '#000';
           aCtx.fillRect(0, 0, aCan.width, aCan.height);
           aCtx.fillStyle = '#fff';
-          aCtx.font = `900 ${(tCellH * 0.96).toFixed(1)}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+          aCtx.font = `900 ${(tCellH * 0.98).toFixed(1)}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
           aCtx.textBaseline = 'middle';
           aCtx.textAlign = 'center';
           for (let i = 0; i < tChars.length; i++) {
@@ -641,34 +653,30 @@
           }
         }
 
-        const stepH = fontPx * lineFactor;
-        const gapH = fontPx * gapFactor;
-        const totalBlockH = totalLines * stepH + 2 * gapH;
-        let curTop = topSafe + Math.max(0, (availH - totalBlockH) * 0.45);
+        const stepH = fontPx * lineStepFactor;
+        const totalBlockH = stepH * 2.85;
+        let curTop = topSafe + Math.max(0, (availH - totalBlockH) * 0.52);
 
         for (let sIdx = 0; sIdx < 3; sIdx++) {
           const sp = specs[sIdx];
           const isThird = sIdx === 2;
           const fPx = isThird ? fontPx * 1.03 : fontPx;
-          const padX = Math.round(fPx * 0.50);
-          const padY = Math.round(fPx * 0.36);
+          const padX = Math.round(fPx * 0.55);
+          const padY = Math.round(fPx * 0.42);
 
-          const fontStr = `900 ${fPx.toFixed(1)}px ${FONT_FAM}`;
+          const fontStr = `italic 800 ${fPx.toFixed(1)}px ${FONT_FAM}`;
           mCtx.font = fontStr;
-          let maxLineW = 0;
-          for (const ln of sp.lines) {
-            const w = mCtx.measureText(ln).width;
-            if (w > maxLineW) maxLineW = w;
-          }
+          const lineW = mCtx.measureText(sp.text).width;
 
-          const rawW = Math.ceil(maxLineW + padX * 2);
-          const rawH = Math.ceil(sp.lines.length * stepH + padY * 2);
+          const rawW = Math.ceil(lineW + padX * 2);
+          const rawH = Math.ceil(fPx * 1.35 + padY * 2);
           const gCols = Math.max(8, Math.ceil(rawW / tCellW));
           const gRows = Math.max(4, Math.ceil(rawH / tCellH));
           const boxW = gCols * tCellW;
           const boxH = gRows * tCellH;
+          const baselineY = padY + fPx * 0.94;
 
-          // 1. Crisp bold letter silhouette mask (clean open counters, zero letter blobbing!)
+          // 1. Romantic bold-italic letter silhouette mask (slight stroke fill so delicate serif curves hold ASCII glyphs!)
           mCan.width = boxW;
           mCan.height = boxH;
           mCtx.clearRect(0, 0, boxW, boxH);
@@ -676,36 +684,42 @@
           mCtx.textAlign = 'center';
           mCtx.textBaseline = 'alphabetic';
           mCtx.fillStyle = '#fff';
+          mCtx.strokeStyle = '#fff';
+          mCtx.lineJoin = 'round';
+          mCtx.lineWidth = Math.max(0.7, fPx * 0.022);
+          mCtx.strokeText(sp.text, boxW * 0.5, baselineY);
+          mCtx.fillText(sp.text, boxW * 0.5, baselineY);
 
-          for (let li = 0; li < sp.lines.length; li++) {
-            const ly = padY + fPx * 0.88 + li * stepH;
-            mCtx.fillText(sp.lines[li], boxW * 0.5, ly);
-          }
-
-          // 2. Generate seamless glowing floral ASCII texture tile across the sentence box!
+          // 2. Generate lush multi-stop romantic gradient ASCII character texture!
           const texCan = document.createElement('canvas');
           texCan.width = boxW;
           texCan.height = boxH;
           const texCtx = texCan.getContext('2d');
           const texImg = texCtx.createImageData(boxW, boxH);
           const tex32 = new Uint32Array(texImg.data.buffer);
-          const pal = sp.pal;
           const rampMax = tChars.length - 1;
+
+          const xStartCol = padX / tCellW;
+          const xSpanCols = Math.max(1, (boxW - padX * 2) / tCellW);
 
           for (let gr = 0; gr < gRows; gr++) {
             const py0 = gr * tCellH;
-            const vN = (gr % Math.max(3, Math.round(stepH / tCellH))) / Math.max(2, Math.round(stepH / tCellH));
+            const vN = gr / Math.max(1, gRows - 1);
             for (let gc = 0; gc < gCols; gc++) {
-              // Organic shimmering luminance pattern identical to the ASCII flower petals!
-              const wave = 0.50 + 0.50 * Math.sin(gc * 0.48 + gr * 0.72 + sIdx * 2.1) * Math.cos(gc * 0.23 - gr * 0.41);
-              const L = clamp(0.42 + 0.42 * wave + (1 - vN) * 0.22, 0.30, 1.0);
-              const gIdx = Math.min(rampMax, Math.max(2, Math.floor(L * tChars.length)));
+              const hT = clamp((gc - xStartCol) / xSpanCols, 0, 1);
+              const wave = 0.50 + 0.50 * Math.sin(gc * 0.52 + gr * 0.74 + sIdx * 2.1) * Math.cos(gc * 0.24 - gr * 0.38);
+              const L = clamp(0.46 + 0.38 * wave + (1 - vN) * 0.18, 0.32, 1.0);
+              const gIdx = Math.min(rampMax, Math.max(3, Math.floor(L * tChars.length)));
 
-              const col = ramp4(pal.d, pal.m, pal.b, pal.h, L);
-              const fgR = col[0] | 0, fgG = col[1] | 0, fgB = col[2] | 0;
-              // Rich glowing dark-tinted backing inside the bold letter strokes so the ASCII characters pop crisply!
-              const bgR = pal.bg[0], bgG = pal.bg[1], bgB = pal.bg[2];
-              const bgPacked = (218 << 24) | (bgB << 16) | (bgG << 8) | bgR;
+              const baseCol = sampleStops(sp.stops, hT);
+              const bgCol = sampleStops(sp.bgStops, hT);
+              // Bright glowing ASCII glyph tinted by the romantic horizontal gradient!
+              const hiMix = clamp((L - 0.55) * 0.75, 0, 0.45);
+              const fgR = clamp(baseCol[0] + (255 - baseCol[0]) * hiMix, 0, 255) | 0;
+              const fgG = clamp(baseCol[1] + (255 - baseCol[1]) * hiMix, 0, 255) | 0;
+              const fgB = clamp(baseCol[2] + (255 - baseCol[2]) * hiMix, 0, 255) | 0;
+              const bgR = bgCol[0] | 0, bgG = bgCol[1] | 0, bgB = bgCol[2] | 0;
+              const bgPacked = (212 << 24) | (bgB << 16) | (bgG << 8) | bgR;
 
               const mBase = gIdx * tCellW * tCellH;
               const px0 = gc * tCellW;
@@ -720,7 +734,7 @@
                     tex32[dIdx] = 0xff000000 | (fgB << 16) | (fgG << 8) | fgR;
                   } else {
                     const inv = 255 - a;
-                    const outA = Math.min(255, a + ((218 * inv) >> 8));
+                    const outA = Math.min(255, a + ((212 * inv) >> 8));
                     const rOut = (fgR * a + bgR * inv) >> 8;
                     const gOut = (fgG * a + bgG * inv) >> 8;
                     const bOut = (fgB * a + bgB * inv) >> 8;
@@ -732,7 +746,7 @@
           }
           texCtx.putImageData(texImg, 0, 0);
 
-          // 3. Clip the glowing ASCII texture cleanly INSIDE the crisp bold letterforms (source-in)!
+          // 3. Clip the glowing gradient ASCII texture cleanly INSIDE the romantic italic letterforms!
           const filledCan = document.createElement('canvas');
           filledCan.width = boxW;
           filledCan.height = boxH;
@@ -742,42 +756,42 @@
           filledCtx.drawImage(texCan, 0, 0);
           filledCtx.globalCompositeOperation = 'source-over';
 
-          // 4. Composite soft floral bloom aura + crisp ASCII-textured bold letters + delicate luminous rim!
+          // 4. Composite soft floral bloom aura + gradient ASCII letters + delicate gradient rim!
           const sCan = sentCanvases[sIdx];
           sCan.width = boxW;
           sCan.height = boxH;
           const sCtx = sCan.getContext('2d');
           sCtx.clearRect(0, 0, boxW, boxH);
 
-          // Soft neon floral glow aura behind the bold ASCII letters
           sCtx.save();
-          sCtx.shadowColor = pal.glow;
-          sCtx.shadowBlur = Math.max(9, fPx * 0.36);
+          sCtx.shadowColor = sp.glow;
+          sCtx.shadowBlur = Math.max(8, fPx * 0.36);
           sCtx.globalAlpha = 0.72;
           sCtx.drawImage(filledCan, 0, 0);
           sCtx.restore();
 
-          // Crisp bold ASCII-textured foreground letters
           sCtx.drawImage(filledCan, 0, 0);
 
-          // Ultra-thin luminous edge rim so every letter contour stays 100% razor-sharp!
+          // Matching romantic horizontal gradient luminous rim so italic serifs read effortlessly!
           sCtx.save();
+          const rimGrad = sCtx.createLinearGradient(padX, 0, boxW - padX, 0);
+          for (let k = 0; k < sp.rimCss.length; k++) {
+            rimGrad.addColorStop(k / (sp.rimCss.length - 1), sp.rimCss[k]);
+          }
           sCtx.font = fontStr;
           sCtx.textAlign = 'center';
           sCtx.textBaseline = 'alphabetic';
-          sCtx.strokeStyle = pal.rim;
-          sCtx.lineWidth = Math.max(0.8, fPx * 0.018);
+          sCtx.strokeStyle = rimGrad;
+          sCtx.globalAlpha = 0.74;
+          sCtx.lineWidth = Math.max(0.65, fPx * 0.017);
           sCtx.lineJoin = 'round';
-          for (let li = 0; li < sp.lines.length; li++) {
-            const ly = padY + fPx * 0.88 + li * stepH;
-            sCtx.strokeText(sp.lines[li], boxW * 0.5, ly);
-          }
+          sCtx.strokeText(sp.text, boxW * 0.5, baselineY);
           sCtx.restore();
 
           const dstX = Math.round((W - boxW) * 0.5);
           const dstY = Math.round(curTop - padY);
 
-          // 5. Pre-bake vertically flipped reflection for zero-cost ocean mirror reflection!
+          // 5. Pre-bake vertically flipped ocean mirror reflection!
           const reflScaleY = isPortrait ? 0.42 : 0.40;
           const reflH = Math.max(2, Math.round(boxH * reflScaleY));
           const distAbove = wlY - (dstY + boxH);
@@ -795,7 +809,7 @@
           fCtx.restore();
 
           sentMeta[sIdx] = { x: dstX, y: dstY, w: boxW, h: boxH, reflY, reflH };
-          curTop += sp.lines.length * stepH + gapH;
+          curTop += stepH;
         }
       }
 
@@ -2225,6 +2239,9 @@
       buildGlyphAtlas();
       initLabels();
       setupDimensions();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => { bakeAsciiPoemCache(); });
+      }
       // Welcome shooting star & subtle ripples across the dark night sea
       spawnShootingStar(0.76, 0.14);
       spawnRipple(0.28, waterlineFrac + 0.14, 0.9);
